@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบสร้างใบงานคณิตศาสตร์ระคน (แนวข้อสอบ O-NET ป.6)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --font-ui: 'Prompt', sans-serif;
+      --font-sheet: 'Sarabun', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .worksheet-font {
+      font-family: var(--font-sheet);
+    }
+
+    /* A4 Page Simulation on Screen */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.15);
+      padding: 16mm 18mm;
+      margin: 0 auto 24px auto;
+      position: relative;
+      color: #000000;
+      box-sizing: border-box;
+    }
+
+    /* Responsive scaling for smaller screens */
+    @media screen and (max-width: 900px) {
+      .a4-wrapper {
+        overflow-x: auto;
+        padding: 12px;
+      }
+      .a4-page {
+        width: 210mm;
+        margin: 0 auto 16px auto;
+      }
+    }
+
+    /* Custom Scrollbar for Sidebar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Print Styles - Strict A4 Clean Output */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 15mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-container {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .a4-page {
+        width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+      }
+
+      .page-break-before {
+        page-break-before: always;
+        break-before: page;
+        padding-top: 4mm !important;
+      }
+
+      .question-item {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Toast Notification Box (No alert() used) -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium pointer-events-none">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">ดำเนินการเรียบร้อยแล้ว</span>
+  </div>
+
+  <!-- Left Control Sidebar -->
+  <aside class="no-print w-full lg:w-[390px] xl:w-[420px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex-shrink-0 lg:h-screen lg:sticky lg:top-0 flex flex-col z-20">
+    <!-- Sidebar Header -->
+    <div class="p-4 sm:p-5 border-b border-slate-200 bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-white/15 rounded-xl backdrop-blur-sm">
+          <i data-lucide="calculator" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">สร้างใบงานคณิตศาสตร์ระคน</h1>
+          <p class="text-xs text-indigo-100 mt-0.5">แนวข้อสอบ O-NET ป.6 • คำตอบลงตัวไม่มีทศนิยม</p>
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <button onclick="generateAllQuestions(true)" class="flex items-center justify-center gap-2 bg-white text-indigo-700 hover:bg-indigo-50 active:scale-[0.98] font-semibold text-sm py-2.5 px-3 rounded-xl shadow-sm transition cursor-pointer">
+          <i data-lucide="shuffle" class="w-4 h-4"></i>
+          <span>สุ่มโจทย์ใหม่</span>
+        </button>
+        <button onclick="window.print()" class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-white font-semibold text-sm py-2.5 px-3 rounded-xl shadow-sm transition cursor-pointer">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>พิมพ์ / PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Controls Body -->
+    <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+
+      <!-- Section 1: จำนวนข้อ & รูปแบบใบงาน -->
+      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-3.5">
+        <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+          <span>ตั้งค่าโจทย์และรูปแบบ</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนข้อ</label>
+            <select id="cfg-count" onchange="generateAllQuestions(false)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="4">4 ข้อ (พอดี 1 หน้าใหญ่)</option>
+              <option value="5">5 ข้อ</option>
+              <option value="6" selected>6 ข้อ (แนะนำสำหรับ A4)</option>
+              <option value="8">8 ข้อ</option>
+              <option value="10">10 ข้อ</option>
+              <option value="12">12 ข้อ</option>
+              <option value="15">15 ข้อ</option>
+              <option value="20">20 ข้อ</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ระดับตัวเลข</label>
+            <select id="cfg-difficulty" onchange="generateAllQuestions(false)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1">ระดับ 1: หลักหมื่น (คูณ/หาร 1-2 หลักง่าย)</option>
+              <option value="2" selected>ระดับ 2: หลักแสน (แนว O-NET ป.6)</option>
+              <option value="3">ระดับ 3: หลักล้าน (ท้าทาย)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">รูปแบบการตอบ</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="cfg-format" value="mcq" checked onchange="renderWorksheet()" class="peer sr-only">
+              <div class="text-center py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition">
+                ปรนัย 4 ตัวเลือก (1-4)
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="cfg-format" value="written" onchange="renderWorksheet()" class="peer sr-only">
+              <div class="text-center py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition">
+                อัตนัย / แสดงวิธีทำ
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="written-lines-box" class="hidden">
+          <label class="block text-xs font-medium text-slate-600 mb-1">พื้นที่บรรทัดแสดงวิธีทำต่อข้อ</label>
+          <select id="cfg-written-lines" onchange="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="3">3 บรรทัด (กะทัดรัด)</option>
+            <option value="4" selected>4 บรรทัด (มาตรฐาน)</option>
+            <option value="6">6 บรรทัด (แสดงวิธีทำละเอียด)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">สำนวนคำถาม</label>
+          <select id="cfg-phrasing" onchange="generateAllQuestions(false)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="mixed" selected>สุ่มคละแบบข้อสอบ O-NET จริง</option>
+            <option value="direct">โจทย์สัญลักษณ์ล้วน (... เท่ากับข้อใด)</option>
+            <option value="prefix">ขึ้นต้นด้วย "ผลลัพธ์ของ ... เท่ากับข้อใด"</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Section 2: โครงสร้างสมการ -->
+      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
+            <i data-lucide="parentheses" class="w-4 h-4 text-indigo-600"></i>
+            <span>โครงสร้างสมการที่ต้องการสุ่ม</span>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <label class="flex items-start gap-2.5 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
+            <input type="checkbox" id="pat-one-paren" checked onchange="handlePatternChange()" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+            <div>
+              <span class="font-semibold text-slate-800 block">มีวงเล็บ 1 วงเล็บ + คูณ</span>
+              <span class="text-slate-500">เช่น 3,000 + (115,000 - 88,000) × 20</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
+            <input type="checkbox" id="pat-two-paren" checked onchange="handlePatternChange()" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+            <div>
+              <span class="font-semibold text-slate-800 block">มีวงเล็บ 2 วงเล็บ (บวก/ลบ กับ คูณ)</span>
+              <span class="text-slate-500">เช่น (348,951 - 159,843) + (9,108 × 15)</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
+            <input type="checkbox" id="pat-no-paren-mul" checked onchange="handlePatternChange()" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+            <div>
+              <span class="font-semibold text-slate-800 block">วัดลำดับการคำนวณ (คูณอยู่นอกวงเล็บ)</span>
+              <span class="text-slate-500">เช่น (200,000 - 15,050) + 2,000 × 35</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
+            <input type="checkbox" id="pat-division" checked onchange="handlePatternChange()" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+            <div>
+              <span class="font-semibold text-slate-800 block">รวมการหารลงตัว (ตั้งหารง่าย ไม่มีเศษ)</span>
+              <span class="text-slate-500">เช่น (145,200 - 68,400) + (4,320 ÷ 12)</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Section 3: เฉลยและการจัดหน้า -->
+      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-3">
+        <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
+          <i data-lucide="file-check-2" class="w-4 h-4 text-indigo-600"></i>
+          <span>เฉลยและการจัดหน้ากระดาษ</span>
+        </div>
+
+        <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+          <span class="text-xs font-medium text-slate-700">ไฮไลต์เฉลยบนหน้าใบงาน</span>
+          <input type="checkbox" id="cfg-show-inline-key" onchange="renderWorksheet()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+        </label>
+
+        <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+          <div>
+            <span class="text-xs font-medium text-slate-700 block">สร้างหน้าเฉลยแยกท้ายใบงาน</span>
+            <span class="text-[11px] text-slate-400">แสดงลำดับขั้นวิธีคิดทีละบรรทัด</span>
+          </div>
+          <input type="checkbox" id="cfg-separate-key" checked onchange="renderWorksheet()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+        </label>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ขนาดตัวอักษร</label>
+            <select id="cfg-font-size" onchange="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="text-[15px]">เล็ก (15px)</option>
+              <option value="text-[17px]" selected>มาตรฐาน (17px)</option>
+              <option value="text-[19px]">ใหญ่ (19px)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ระยะห่างระหว่างข้อ</label>
+            <select id="cfg-spacing" onchange="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="space-y-4">ชิด (ประหยัดกระดาษ)</option>
+              <option value="space-y-7" selected>ปานกลาง (กำลังดี)</option>
+              <option value="space-y-11">กว้าง (มีที่ทดเลข)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: หัวใบงาน -->
+      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
+        <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
+          <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
+          <span>ข้อมูลหัวใบงาน</span>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">ชื่อโรงเรียน / หน่วยงาน</label>
+          <input type="text" id="hdr-school" value="โรงเรียนวัดดอนโพธิ์ทอง" oninput="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">ชื่อใบงาน</label>
+          <input type="text" id="hdr-title" value="ใบงานคณิตศาสตร์ เรื่อง การบวก ลบ คูณ หารระคน (แนวข้อสอบ O-NET)" oninput="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">คำชี้แจง</label>
+          <input type="text" id="hdr-instruction" value="คำชี้แจง : ให้นักเรียนแสดงวิธีคิดและเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว" oninput="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <label class="flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-xs font-medium text-slate-700">แสดงช่องกรอก ชื่อ-สกุล / ชั้น / เลขที่</span>
+          <input type="checkbox" id="hdr-show-student" checked onchange="renderWorksheet()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+        </label>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Right Main Preview Area -->
+  <main class="flex-1 flex flex-col min-w-0">
+    <!-- Top Info Bar (Hidden when printing) -->
+    <div class="no-print bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-10">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          พร้อมพิมพ์ขนาด A4
+        </span>
+        <span class="hidden sm:inline text-slate-400">|</span>
+        <span class="hidden sm:inline">ชี้ที่โจทย์แต่ละข้อเพื่อกดปุ่มสุ่มใหม่เฉพาะข้อได้</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="copyAllText()" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-3 py-1.5 rounded-lg transition cursor-pointer">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>คัดลอกข้อความโจทย์</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- A4 Worksheet Container -->
+    <div class="a4-wrapper print-container flex-1 py-6 px-4 sm:px-8 overflow-y-auto">
+      <div id="worksheet-output"></div>
+    </div>
+  </main>
+
+  <script>
+    // Global state storing current generated questions
+    let currentQuestions = [];
+
+    // Helper: Format number with commas (e.g., 115000 -> "115,000")
+    function fmt(num) {
+      return Math.round(num).toLocaleString('en-US');
+    }
+
+    // Helper: Random integer in [min, max] inclusive
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Helper: Pick random element from array
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // Helper: Generate student-friendly multiplier (easy to multiply by hand)
+    function getFriendlyMultiplier(difficulty) {
+      if (difficulty === '1') {
+        // 1-digit or clean 2-digit numbers
+        return pick([4, 5, 6, 7, 8, 9, 10, 12, 15, 20]);
+      } else if (difficulty === '2') {
+        // O-NET style 2-digit multipliers (e.g. 12, 13, 14, 15, 16, 18, 20, 24, 25, 30, 35)
+        return pick([12, 13, 14, 15, 16, 18, 20, 21, 24, 25, 30, 32, 35]);
+      } else {
+        // Level 3: 2-digit multipliers up to 45
+        return pick([14, 15, 16, 18, 22, 24, 25, 28, 32, 35, 36, 42, 45]);
+      }
+    }
+
+    // Helper: Generate student-friendly divisor (easy to divide by hand)
+    function getFriendlyDivisor(difficulty) {
+      if (difficulty === '1') {
+        return pick([2, 3, 4, 5, 6, 8, 9, 10]);
+      } else if (difficulty === '2') {
+        return pick([4, 5, 6, 8, 9, 12, 15, 16, 20, 25]);
+      } else {
+        return pick([6, 8, 9, 12, 14, 15, 16, 18, 24, 25]);
+      }
+    }
+
+    // Helper: Generate a clean number (mix of round thousands/hundreds and realistic digits like O-NET)
+    function genOperand(difficulty, allowCleanRound = true) {
+      const isRound = allowCleanRound && Math.random() < 0.45;
+      if (difficulty === '1') {
+        if (isRound) return randInt(12, 95) * 1000;
+        return randInt(10500, 89500);
+      } else if (difficulty === '2') {
+        if (isRound) return randInt(11, 45) * 10000 + pick([0, 5000, 2000, 8000]);
+        return randInt(105400, 489500);
+      } else {
+        if (isRound) return randInt(12, 65) * 100000 + pick([0, 50000, 25000]);
+        return randInt(1050000, 5890000);
+      }
+    }
+
+    // Generate distractors (3 wrong choices + 1 correct answer)
+    function generateChoices(correct, wrongCandidates) {
+      const choicesSet = new Set([correct]);
+
+      // Add valid unique wrong candidates first (must be positive integers)
+      for (const cand of wrongCandidates) {
+        const rounded = Math.round(cand);
+        if (rounded > 0 && rounded !== correct && !choicesSet.has(rounded)) {
+          choicesSet.add(rounded);
+        }
+        if (choicesSet.size === 4) break;
+      }
+
+      // If still fewer than 4 choices, generate realistic near-miss distractors (like O-NET '65: 325,728 vs 325,738 vs 335,728)
+      const offsets = [10, -10, 100, -100, 1000, -1000, 10000, -10000, 20, -20, 200, -200, 500, -500];
+      let safety = 0;
+      while (choicesSet.size < 4 && safety < 50) {
+        safety++;
+        const offset = pick(offsets);
+        const candidate = correct + offset;
+        if (candidate > 0 && candidate !== correct) {
+          choicesSet.add(candidate);
+        }
+      }
+
+      // Sort choices ascending just like real O-NET exams!
+      const sortedChoices = Array.from(choicesSet).sort((a, b) => a - b);
+      const correctIndex = sortedChoices.indexOf(correct);
+
+      return {
+        choices: sortedChoices,
+        correctIndex
+      };
+    }
+
+    // Core Generator for a single problem
+    function createSingleProblem() {
+      const difficulty = document.getElementById('cfg-difficulty').value;
+      const phrasingMode = document.getElementById('cfg-phrasing').value;
+
+      // Gather enabled patterns
+      const enabledPatterns = [];
+      if (document.getElementById('pat-one-paren').checked) enabledPatterns.push('one_paren');
+      if (document.getElementById('pat-two-paren').checked) enabledPatterns.push('two_paren');
+      if (document.getElementById('pat-no-paren-mul').checked) enabledPatterns.push('no_paren_mul');
+      if (document.getElementById('pat-division').checked) enabledPatterns.push('division');
+
+      // Fallback if user unchecked everything
+      if (enabledPatterns.length === 0) enabledPatterns.push('one_paren');
+
+      const pattern = pick(enabledPatterns);
+
+      let expression = '';
+      let correct = 0;
+      let distractors = [];
+      let steps = [];
+
+      if (pattern === 'one_paren') {
+        // Pattern: A + (B - C) × D  OR  A - (B - C) × D  (like O-NET '63: 3,000 + (115,000 - 88,000) × 20)
+        const mul = getFriendlyMultiplier(difficulty);
+        let diffVal;
+        if (difficulty === '1') diffVal = randInt(12, 85) * 100;
+        else if (difficulty === '2') diffVal = randInt(12, 48) * 1000;
+        else diffVal = randInt(15, 75) * 10000;
+
+        const C = genOperand(difficulty, true);
+        const B = C + diffVal;
+        const prod = diffVal * mul;
+
+        const useSubtractOuter = Math.random() < 0.35;
+        if (useSubtractOuter) {
+          // A - (B - C) × D > 0
+          const A = prod + (difficulty === '1' ? randInt(15, 90) * 100 : difficulty === '2' ? randInt(15, 180) * 1000 : randInt(15, 95) * 10000);
+          correct = A - prod;
+          expression = `${fmt(A)} − (${fmt(B)} − ${fmt(C)}) × ${fmt(mul)}`;
+
+          // Distractors:
+          // 1) Left-to-right ignoring order: ((A - (B - C)) * mul)
+          const d1 = (A - diffVal) * mul;
+          // 2) Adding instead of subtracting outer: A + prod
+          const d2 = A + prod;
+          // 3) Calculation slip in subtraction (e.g., forgetting borrow by 1000 or 10000)
+          const d3 = A - ((diffVal + (difficulty === '1' ? 100 : 10000)) * mul);
+          distractors = [d1, d2, d3];
+
+          steps = [
+            `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บ: ${fmt(B)} − ${fmt(C)} = ${fmt(diffVal)}`,
+            `ขั้นที่ 2 นำผลลัพธ์มาคูณ: ${fmt(diffVal)} × ${fmt(mul)} = ${fmt(prod)}`,
+            `ขั้นที่ 3 นำมาลบออกจากตัวตั้ง: ${fmt(A)} − ${fmt(prod)} = ${fmt(correct)}`
+          ];
+        } else {
+          // A + (B - C) × D
+          const A = difficulty === '1' ? randInt(15, 95) * 100 : difficulty === '2' ? randInt(2, 45) * 1000 : randInt(2, 85) * 10000;
+          correct = A + prod;
+          expression = `${fmt(A)} + (${fmt(B)} − ${fmt(C)}) × ${fmt(mul)}`;
+
+          // Distractors:
+          // 1) Left-to-right ignoring order: (A + (B - C)) * mul
+          const d1 = (A + diffVal) * mul;
+          // 2) Slip in subtraction (off by 1000 or 10000 before multiplying)
+          const stepErr = difficulty === '1' ? 100 : (difficulty === '2' ? 1000 : 10000);
+          const d2 = A + ((diffVal + stepErr) * mul);
+          const d3 = A + ((diffVal - stepErr) * mul);
+          distractors = [d1, d2, d3];
+
+          steps = [
+            `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บ: ${fmt(B)} − ${fmt(C)} = ${fmt(diffVal)}`,
+            `ขั้นที่ 2 นำผลลัพธ์มาคูณ: ${fmt(diffVal)} × ${fmt(mul)} = ${fmt(prod)}`,
+            `ขั้นที่ 3 นำมาบวกกับตัวตั้ง: ${fmt(A)} + ${fmt(prod)} = ${fmt(correct)}`
+          ];
+        }
+
+      } else if (pattern === 'no_paren_mul') {
+        // Pattern: (A - B) + C × D  OR  (A + B) - C × D  (like O-NET '64: (200,000 - 15,050) + 2,000 × 35)
+        const mul = getFriendlyMultiplier(difficulty);
+        let C;
+        if (difficulty === '1') C = randInt(12, 85) * 10;
+        else if (difficulty === '2') C = randInt(12, 65) * 100;
+        else C = randInt(15, 85) * 1000;
+
+        const prod = C * mul;
+        const B = difficulty === '1' ? randInt(105, 450) * 10 : difficulty === '2' ? randInt(105, 850) * 50 : randInt(120, 650) * 500;
+        const A = B + (difficulty === '1' ? randInt(25, 95) * 100 : difficulty === '2' ? randInt(45, 250) * 1000 : randInt(45, 250) * 10000);
+
+        const isSub = Math.random() < 0.35 && (A - B) > prod;
+        if (isSub) {
+          const leftVal = A - B;
+          correct = leftVal - prod;
+          expression = `(${fmt(A)} − ${fmt(B)}) − ${fmt(C)} × ${fmt(mul)}`;
+
+          const d1 = Math.abs((leftVal - C) * mul); // Left-to-right error
+          const d2 = leftVal + prod; // Sign error
+          const d3 = correct + (difficulty === '1' ? 100 : 1000);
+          distractors = [d1, d2, d3];
+
+          steps = [
+            `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บ: ${fmt(A)} − ${fmt(B)} = ${fmt(leftVal)}`,
+            `ขั้นที่ 2 หาผลคูณ (ทำคูณก่อนลบ): ${fmt(C)} × ${fmt(mul)} = ${fmt(prod)}`,
+            `ขั้นที่ 3 นำผลลัพธ์มาลบกัน: ${fmt(leftVal)} − ${fmt(prod)} = ${fmt(correct)}`
+          ];
+        } else {
+          const leftVal = A - B;
+          correct = leftVal + prod;
+          expression = `(${fmt(A)} − ${fmt(B)}) + ${fmt(C)} × ${fmt(mul)}`;
+
+          // Classic O-NET '64 distractor: doing ((A - B) + C) * mul!
+          const d1 = (leftVal + C) * mul;
+          const d2 = Math.abs(leftVal - prod);
+          const d3 = correct - (difficulty === '1' ? 100 : 10000);
+          distractors = [d1, d2, d3];
+
+          steps = [
+            `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บ: ${fmt(A)} − ${fmt(B)} = ${fmt(leftVal)}`,
+            `ขั้นที่ 2 หาผลคูณ (ทำคูณก่อนบวก): ${fmt(C)} × ${fmt(mul)} = ${fmt(prod)}`,
+            `ขั้นที่ 3 นำผลลัพธ์มาบวกกัน: ${fmt(leftVal)} + ${fmt(prod)} = ${fmt(correct)}`
+          ];
+        }
+
+      } else if (pattern === 'two_paren') {
+        // Pattern: (A - B) + (C × D)  OR  (C × D) + (A - B) (like O-NET '65 & '66)
+        const mul = getFriendlyMultiplier(difficulty);
+        let C;
+        if (difficulty === '1') C = randInt(112, 895);
+        else if (difficulty === '2') C = randInt(1205, 9450);
+        else C = randInt(12500, 48500);
+
+        const prod = C * mul;
+        const B = genOperand(difficulty, false);
+        const A = B + (difficulty === '1' ? randInt(1250, 8950) : difficulty === '2' ? randInt(45000, 245000) : randInt(350000, 1850000));
+        const subVal = A - B;
+
+        correct = subVal + prod;
+
+        // Swap order randomly just like O-NET '65 vs O-NET '66
+        if (Math.random() < 0.5) {
+          expression = `(${fmt(A)} − ${fmt(B)}) + (${fmt(C)} × ${fmt(mul)})`;
+          steps = [
+            `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บแรก: ${fmt(A)} − ${fmt(B)} = ${fmt(subVal)}`,
+            `ขั้นที่ 2 หาผลลัพธ์ในวงเล็บหลัง: ${fmt(C)} × ${fmt(mul)} = ${fmt(prod)}`,
+            `ขั้นที่ 3 นำผลลัพธ์ทั้งสองมาบวกกัน: ${fmt(subVal)} + ${fmt(prod)} = ${fmt(correct)}`
+          ];
+        } else {
+          expression = `(${fmt(C)} × ${fmt(mul)}) + (${fmt(A)} − ${fmt(B)})`;
+          steps = [
+            `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บแรก: ${fmt(C)} × ${fmt(mul)} = ${fmt(prod)}`,
+            `ขั้นที่ 2 หาผลลัพธ์ในวงเล็บหลัง: ${fmt(A)} − ${fmt(B)} = ${fmt(subVal)}`,
+            `ขั้นที่ 3 นำผลลัพธ์ทั้งสองมาบวกกัน: ${fmt(prod)} + ${fmt(subVal)} = ${fmt(correct)}`
+          ];
+        }
+
+        // O-NET '65 / '66 style close digit distractors (off by 10, 100, 10000)
+        const d1 = correct + 10;
+        const d2 = correct - 10;
+        const d3 = correct + (difficulty === '1' ? 100 : 10000);
+        distractors = [d1, d2, d3];
+
+      } else if (pattern === 'division') {
+        // Pattern with GUARANTEED exact division:
+        // Variant A: (A - B) + (C ÷ D)
+        // Variant B: A + (B ÷ C) × D
+        const divisor = getFriendlyDivisor(difficulty);
+        let quotient;
+        if (difficulty === '1') quotient = randInt(12, 95) * 10;
+        else if (difficulty === '2') quotient = randInt(125, 950) * 10;
+        else quotient = randInt(1250, 8500) * 10;
+
+        // Backward construction guarantees C ÷ divisor === quotient with 0 remainder!
+        const dividend = quotient * divisor;
+
+        if (Math.random() < 0.5) {
+          // (A - B) + (dividend ÷ divisor)
+          const B = genOperand(difficulty, true);
+          const A = B + (difficulty === '1' ? randInt(15, 85) * 100 : difficulty === '2' ? randInt(25, 195) * 1000 : randInt(25, 195) * 10000);
+          const subVal = A - B;
+
+          correct = subVal + quotient;
+          expression = `(${fmt(A)} − ${fmt(B)}) + (${fmt(dividend)} ÷ ${fmt(divisor)})`;
+
+          const d1 = Math.abs(subVal - quotient);
+          const d2 = correct + (difficulty === '1' ? 100 : 1000);
+          const d3 = correct - (difficulty === '1' ? 10 : 100);
+          distractors = [d1, d2, d3];
+
+          steps = [
+            `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บแรก: ${fmt(A)} − ${fmt(B)} = ${fmt(subVal)}`,
+            `ขั้นที่ 2 หาผลหารในวงเล็บหลัง: ${fmt(dividend)} ÷ ${fmt(divisor)} = ${fmt(quotient)}`,
+            `ขั้นที่ 3 นำผลลัพธ์ทั้งสองมาบวกกัน: ${fmt(subVal)} + ${fmt(quotient)} = ${fmt(correct)}`
+          ];
+        } else {
+          // A + (dividend ÷ divisor) × mul
+          const mul = pick([2, 3, 4, 5, 6, 8, 10, 12, 15, 20]);
+          const prod = quotient * mul;
+          const A = difficulty === '1' ? randInt(12, 85) * 100 : difficulty === '2' ? randInt(15, 150) * 1000 : randInt(15, 150) * 10000;
+
+          correct = A + prod;
+          expression = `${fmt(A)} + (${fmt(dividend)} ÷ ${fmt(divisor)}) × ${fmt(mul)}`;
+
+          const d1 = (A + quotient) * mul; // Order of ops error
+          const d2 = A + quotient; // Forgot to multiply
+          const d3 = correct + (difficulty === '1' ? 100 : 1000);
+          distractors = [d1, d2, d3];
+
+          steps = [
+            `ขั้นที่ 1 หาผลหารในวงเล็บ: ${fmt(dividend)} ÷ ${fmt(divisor)} = ${fmt(quotient)}`,
+            `ขั้นที่ 2 นำผลหารมาคูณ: ${fmt(quotient)} × ${fmt(mul)} = ${fmt(prod)}`,
+            `ขั้นที่ 3 นำมาบวกกับตัวตั้ง: ${fmt(A)} + ${fmt(prod)} = ${fmt(correct)}`
+          ];
+        }
+      }
+
+      // Apply O-NET Thai phrasing
+      let fullQuestionText = '';
+      if (phrasingMode === 'direct') {
+        fullQuestionText = `${expression} เท่ากับข้อใด`;
+      } else if (phrasingMode === 'prefix') {
+        fullQuestionText = `ผลลัพธ์ของ ${expression} เท่ากับข้อใด`;
+      } else {
+        // Mixed O-NET style
+        const stylePick = randInt(1, 3);
+        if (stylePick === 1) fullQuestionText = `${expression} เท่ากับข้อใด`;
+        else if (stylePick === 2) fullQuestionText = `${expression} เท่ากับเท่าใด`;
+        else fullQuestionText = `ผลลัพธ์ของ ${expression} เท่ากับข้อใด`;
+      }
+
+      const { choices, correctIndex } = generateChoices(correct, distractors);
+
+      return {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()),
+        expression,
+        fullQuestionText,
+        correct,
+        choices,
+        correctIndex,
+        steps
+      };
+    }
+
+    // Ensure at least one pattern checkbox remains checked
+    function handlePatternChange() {
+      const ids = ['pat-one-paren', 'pat-two-paren', 'pat-no-paren-mul', 'pat-division'];
+      const anyChecked = ids.some(id => document.getElementById(id).checked);
+      if (!anyChecked) {
+        document.getElementById('pat-one-paren').checked = true;
+        showToast('ต้องเลือกโครงสร้างสมการอย่างน้อย 1 รูปแบบ');
+      }
+      generateAllQuestions(false);
+    }
+
+    // Generate full set of questions
+    function generateAllQuestions(notify = false) {
+      const count = parseInt(document.getElementById('cfg-count').value, 10) || 6;
+      currentQuestions = [];
+      for (let i = 0; i < count; i++) {
+        currentQuestions.push(createSingleProblem());
+      }
+      renderWorksheet();
+      if (notify) {
+        showToast(`สุ่มโจทย์ใหม่ทั้งหมด ${count} ข้อเรียบร้อยแล้ว`);
+      }
+    }
+
+    // Regenerate a single question at index idx
+    function regenerateSingle(idx) {
+      currentQuestions[idx] = createSingleProblem();
+      renderWorksheet();
+      showToast(`สุ่มโจทย์ข้อที่ ${idx + 1} ใหม่แล้ว`);
+    }
+
+    // Render the A4 Worksheet & Optional Separate Answer Key Page
+    function renderWorksheet() {
+      const format = document.querySelector('input[name="cfg-format"]:checked').value;
+      const showInlineKey = document.getElementById('cfg-show-inline-key').checked;
+      const separateKey = document.getElementById('cfg-separate-key').checked;
+      const fontSizeClass = document.getElementById('cfg-font-size').value;
+      const spacingClass = document.getElementById('cfg-spacing').value;
+      const writtenLines = parseInt(document.getElementById('cfg-written-lines').value, 10) || 4;
+
+      // Toggle written lines dropdown visibility
+      const writtenBox = document.getElementById('written-lines-box');
+      if (format === 'written') {
+        writtenBox.classList.remove('hidden');
+      } else {
+        writtenBox.classList.add('hidden');
+      }
+
+      // Header values
+      const schoolName = document.getElementById('hdr-school').value.trim();
+      const titleText = document.getElementById('hdr-title').value.trim();
+      const instructionText = document.getElementById('hdr-instruction').value.trim();
+      const showStudent = document.getElementById('hdr-show-student').checked;
+
+      let html = `
+        <!-- Main Worksheet A4 Page -->
+        <div class="a4-page worksheet-font">
+          <!-- Worksheet Header -->
+          <div class="border-b-2 border-black pb-3 mb-5">
+            ${schoolName ? `<div class="text-center font-bold text-[19px] leading-snug">${escapeHtml(schoolName)}</div>` : ''}
+            ${titleText ? `<div class="text-center font-bold text-[18px] leading-snug mt-0.5">${escapeHtml(titleText)}</div>` : ''}
+
+            ${showStudent ? `
+              <div class="mt-3 pt-2 border-t border-dashed border-gray-400 flex flex-wrap justify-between gap-y-2 text-[15px]">
+                <div>ชื่อ-นามสกุล .............................................................................</div>
+                <div>ชั้น ป.6 / ..........</div>
+                <div>เลขที่ ............</div>
+              </div>
+            ` : ''}
+
+            ${instructionText ? `
+              <div class="mt-2.5 text-[15px] font-semibold">
+                ${escapeHtml(instructionText)}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Questions List -->
+          <div class="${spacingClass} ${fontSizeClass}">
+      `;
+
+      currentQuestions.forEach((q, idx) => {
+        const num = idx + 1;
+        // Adjust phrasing automatically if switched to written mode
+        let displayPrompt = q.fullQuestionText;
+        if (format === 'written') {
+          displayPrompt = displayPrompt.replace('เท่ากับข้อใด', 'มีค่าเท่ากับเท่าใด');
+        }
+
+        html += `
+          <div class="question-item group relative rounded-lg transition-colors hover:bg-slate-50/90 -mx-2 px-2 py-1">
+            <!-- Single Question Regenerate Button (Screen only) -->
+            <button
+              onclick="regenerateSingle(${idx})"
+              title="สุ่มโจทย์ข้อ ${num} ใหม่"
+              class="no-print opacity-0 group-hover:opacity-100 focus:opacity-100 absolute right-1 top-1 bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-600 text-xs px-2 py-1 rounded-lg shadow-sm flex items-center gap-1 transition cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>สุ่มข้อนี้</span>
+            </button>
+
+            <!-- Question Text -->
+            <div class="font-medium text-black leading-relaxed pr-16 sm:pr-20">
+              <span class="font-bold mr-1.5">${num}.</span>${escapeHtml(displayPrompt)}
+            </div>
+        `;
+
+        if (format === 'mcq') {
+          // 2x2 Grid Choices matching O-NET exam paper
+          html += `
+            <div class="grid grid-cols-2 gap-x-8 gap-y-2 mt-2 pl-6 sm:pl-10">
+              ${q.choices.map((choiceVal, cIdx) => {
+                const isCorrect = cIdx === q.correctIndex;
+                const highlightClass = (showInlineKey && isCorrect)
+                  ? 'font-bold underline decoration-2 underline-offset-4 bg-emerald-50/80 rounded px-1.5 -mx-1.5'
+                  : '';
+                return `
+                  <div class="flex items-baseline ${highlightClass}">
+                    <span class="inline-block w-7 flex-shrink-0">${cIdx + 1})</span>
+                    <span>${fmt(choiceVal)}</span>
+                    ${(showInlineKey && isCorrect) ? '<span class="ml-2 text-xs font-semibold text-emerald-700">(เฉลย)</span>' : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          // Written / Show work lines
+          html += `
+            <div class="mt-2.5 pl-6 space-y-2.5">
+              <div class="text-[15px] font-semibold">วิธีทำ</div>
+              ${Array.from({ length: writtenLines }).map((_, lineIdx) => {
+                if (lineIdx === writtenLines - 1) {
+                  return `
+                    <div class="flex items-baseline gap-2 pt-0.5">
+                      <span class="font-bold text-[15px] flex-shrink-0">ตอบ</span>
+                      <div class="flex-1 border-b border-dotted border-gray-500 h-5">
+                        ${showInlineKey ? `<span class="font-bold text-emerald-700 pl-2">${fmt(q.correct)}</span>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }
+                return `<div class="border-b border-dotted border-gray-400 h-5 w-full"></div>`;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        html += `</div>`;
+      });
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      // Optional Separate Answer Key Page (เฉลยละเอียดท้ายใบงาน)
+      if (separateKey) {
+        html += `
+          <div class="a4-page worksheet-font page-break-before">
+            <div class="border-b-2 border-black pb-2.5 mb-5 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-[18px]">เฉลยและลำดับขั้นการคิด (สำหรับครูผู้สอน)</div>
+                ${titleText ? `<div class="text-[14px] text-gray-700">${escapeHtml(titleText)}</div>` : ''}
+              </div>
+              <div class="text-xs border border-black px-2.5 py-1 rounded font-semibold">
+                จำนวน ${currentQuestions.length} ข้อ
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[14.5px]">
+              ${currentQuestions.map((q, idx) => {
+                const num = idx + 1;
+                const choiceLabel = format === 'mcq' ? `ข้อ ${q.correctIndex + 1}) ` : '';
+                return `
+                  <div class="question-item border border-gray-300 rounded-lg p-3">
+                    <div class="font-bold text-black">
+                      ข้อ ${num}. <span class="font-normal">${escapeHtml(q.expression)}</span>
+                    </div>
+                    <ul class="mt-1.5 space-y-0.5 text-gray-800 text-[13.5px] pl-3 list-disc list-inside">
+                      ${q.steps.map(st => `<li>${escapeHtml(st)}</li>`).join('')}
+                    </ul>
+                    <div class="mt-2 pt-1.5 border-t border-dashed border-gray-300 font-bold text-black">
+                      คำตอบที่ถูกต้อง : ${choiceLabel}${fmt(q.correct)}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('worksheet-output').innerHTML = html;
+      lucide.createIcons();
+    }
+
+    // Copy plain text version of questions to clipboard
+    function copyAllText() {
+      const titleText = document.getElementById('hdr-title').value.trim();
+      const format = document.querySelector('input[name="cfg-format"]:checked').value;
+
+      let lines = [titleText, ''];
+      currentQuestions.forEach((q, idx) => {
+        lines.push(`${idx + 1}. ${q.fullQuestionText}`);
+        if (format === 'mcq') {
+          lines.push(`   1) ${fmt(q.choices[0])}      2) ${fmt(q.choices[1])}`);
+          lines.push(`   3) ${fmt(q.choices[2])}      4) ${fmt(q.choices[3])}`);
+        }
+        lines.push('');
+      });
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกโจทย์ทั้งหมดลงคลิปบอร์ดแล้ว');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกข้อความได้');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // Escape HTML safely
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Show non-blocking toast notification
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      generateAllQuestions(false);
+    });
+  </script>
+</body>
+</html>
