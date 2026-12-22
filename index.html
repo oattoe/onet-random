@@ -3,58 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบสร้างใบงานคณิตศาสตร์ระคน (แนวข้อสอบ O-NET ป.6)</title>
+  <title>ระบบสร้างใบงานคณิตศาสตร์ระคน แนวข้อสอบ O-NET</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Sarabun & Prompt -->
+  <!-- Google Fonts: Sarabun, Noto Sans Thai, Prompt, Kanit, K2D -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=K2D:wght@400;500;600;700&family=Kanit:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
     :root {
-      --font-ui: 'Prompt', sans-serif;
-      --font-sheet: 'Sarabun', sans-serif;
+      --ui-font: 'Prompt', sans-serif;
+      --worksheet-font: 'Sarabun', 'TH Sarabun New', sans-serif;
+      --base-font-size: 14pt;
     }
 
     body {
-      font-family: var(--font-ui);
+      font-family: var(--ui-font);
       background-color: #f1f5f9;
       color: #0f172a;
     }
 
-    .worksheet-font {
-      font-family: var(--font-sheet);
+    /* Dynamic Worksheet Font & Base Size */
+    .worksheet-sheet {
+      font-family: var(--worksheet-font);
+      font-size: var(--base-font-size);
+      line-height: 1.5;
+      color: #000000;
     }
 
-    /* A4 Page Simulation on Screen */
-    .a4-page {
+    /* A4 Page Canvas on Screen */
+    .a4-page,
+    .sheet-page {
       width: 210mm;
       min-height: 297mm;
       background: #ffffff;
       box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.15);
-      padding: 16mm 18mm;
       margin: 0 auto 24px auto;
       position: relative;
-      color: #000000;
       box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Responsive scaling for smaller screens */
+    .worksheet-page[data-margin="none"],
+    .answer-page[data-margin="none"] {
+      padding: 12mm;
+    }
+
+    .worksheet-page[data-margin="narrow"],
+    .answer-page[data-margin="narrow"] {
+      padding: 15mm 16mm;
+    }
+
+    .worksheet-page[data-margin="normal"],
+    .answer-page[data-margin="normal"] {
+      padding: 19mm 21mm;
+    }
+
+    .worksheet-page[data-margin="wide"],
+    .answer-page[data-margin="wide"] {
+      padding: 24mm 26mm;
+    }
+
+    /* Balanced Centered Cover Page on A4 */
+    .cover-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.15);
+      margin: 0 auto 24px auto;
+      position: relative;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cover-page[data-margin="none"] {
+      padding: 12mm;
+    }
+
+    .cover-page[data-margin="narrow"] {
+      padding: 14mm;
+    }
+
+    .cover-page[data-margin="normal"] {
+      padding: 18mm;
+    }
+
+    .cover-page[data-margin="wide"] {
+      padding: 22mm;
+    }
+
+    .cover-outer-frame {
+      width: 100%;
+      flex: 1;
+      border: 2.5px solid #0f172a;
+      border-radius: 14px;
+      padding: 4px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-inner-frame {
+      width: 100%;
+      flex: 1;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12mm 14mm;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    /* Prevent title word-breaking at any font size while allowing clean line wraps */
+    .no-tear-title {
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      display: block;
+      width: 100%;
+    }
+
+    /* Clean spacing around each question without box borders, with safe page-break protection */
+    .question-item {
+      padding-top: 8px;
+      padding-bottom: 10px;
+      margin-top: 4px;
+      margin-bottom: 6px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Aligned Dotted Lines for Student Info */
+    .dotted-fill {
+      display: inline-block;
+      border-bottom: 1.25px dotted #1e293b;
+      min-height: 1.25em;
+      line-height: 1.25;
+      padding: 0 6px;
+      vertical-align: baseline;
+    }
+
     @media screen and (max-width: 900px) {
       .a4-wrapper {
         overflow-x: auto;
         padding: 12px;
       }
-      .a4-page {
-        width: 210mm;
+      .a4-page, .cover-page {
         margin: 0 auto 16px auto;
       }
     }
 
-    /* Custom Scrollbar for Sidebar */
+    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -70,11 +178,15 @@
       background: #94a3b8;
     }
 
-    /* Print Styles - Strict A4 Clean Output */
+    /* Strict A4 Print Styles */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 12mm 15mm;
+        margin: 12mm 12mm 12mm 12mm;
+      }
+
+      @page :first {
+        margin: 10mm 10mm 10mm 10mm;
       }
 
       html, body {
@@ -84,6 +196,8 @@
         width: 100% !important;
         height: auto !important;
         overflow: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
 
       .no-print {
@@ -98,19 +212,47 @@
         overflow: visible !important;
       }
 
-      .a4-page {
+      .a4-page,
+      .sheet-page {
         width: 100% !important;
         min-height: auto !important;
+        height: auto !important;
         box-shadow: none !important;
         margin: 0 !important;
-        padding: 0 !important;
         border: none !important;
       }
 
-      .page-break-before {
-        page-break-before: always;
-        break-before: page;
-        padding-top: 4mm !important;
+      .worksheet-page[data-margin="none"],
+      .answer-page[data-margin="none"] {
+        padding: 4mm 4mm !important;
+      }
+
+      .worksheet-page[data-margin="narrow"],
+      .answer-page[data-margin="narrow"] {
+        padding: 7mm 8mm !important;
+      }
+
+      .worksheet-page[data-margin="normal"],
+      .answer-page[data-margin="normal"] {
+        padding: 10mm 12mm !important;
+      }
+
+      .worksheet-page[data-margin="wide"],
+      .answer-page[data-margin="wide"] {
+        padding: 14mm 16mm !important;
+      }
+
+      .cover-page {
+        width: 100% !important;
+        min-height: 268mm !important;
+        height: 268mm !important;
+        max-height: 274mm !important;
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        padding: 4mm !important;
+        border: none !important;
+        justify-content: center !important;
+        align-items: center !important;
       }
 
       .page-break-after {
@@ -121,13 +263,15 @@
       .question-item {
         page-break-inside: avoid;
         break-inside: avoid;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
       }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
-  <!-- Toast Notification Box (No alert() used) -->
+  <!-- Toast Notification -->
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium pointer-events-none">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toast-msg">ดำเนินการเรียบร้อยแล้ว</span>
@@ -142,28 +286,159 @@
           <i data-lucide="book-open-check" class="w-6 h-6 text-white"></i>
         </div>
         <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight">สร้างใบงาน & เล่มติว O-NET</h1>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">สร้างใบงาน &amp; เล่มติว O-NET</h1>
           <p class="text-xs text-indigo-100 mt-0.5">การบวก ลบ คูณ หารระคน • คำตอบลงตัว 100%</p>
         </div>
       </div>
 
       <!-- Primary Action Buttons -->
       <div class="grid grid-cols-2 gap-2.5 mt-4">
-        <button onclick="regenerateAllSets(true)" class="flex items-center justify-center gap-2 bg-white text-indigo-700 hover:bg-indigo-50 active:scale-[0.98] font-semibold text-sm py-2.5 px-3 rounded-xl shadow-sm transition cursor-pointer">
+        <button type="button" onclick="regenerateAllSets(true)" class="flex items-center justify-center gap-2 bg-white text-indigo-700 hover:bg-indigo-50 active:scale-[0.98] font-semibold text-sm py-2.5 px-3 rounded-xl shadow-sm transition cursor-pointer">
           <i data-lucide="shuffle" class="w-4 h-4"></i>
           <span>สุ่มใหม่ทั้งเล่ม</span>
         </button>
-        <button onclick="window.print()" class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-white font-semibold text-sm py-2.5 px-3 rounded-xl shadow-sm transition cursor-pointer">
+        <button type="button" onclick="window.print()" class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-white font-semibold text-sm py-2.5 px-3 rounded-xl shadow-sm transition cursor-pointer">
           <i data-lucide="printer" class="w-4 h-4"></i>
-          <span>พิมพ์รูปเล่ม / PDF</span>
+          <span>พิมพ์ใบงาน / PDF</span>
         </button>
       </div>
     </div>
 
-    <!-- Scrollable Controls Body -->
+    <!-- Scrollable Settings -->
     <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
 
-      <!-- Section 0: ระบบจัดการหลายชุดเพื่อทำรูปเล่ม (Multi-Set Booklet Builder) -->
+      <!-- Section 1: ฟอนต์และขนาดอักษร -->
+      <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200/90 space-y-3">
+        <div class="flex items-center gap-2 text-amber-950 font-semibold text-sm">
+          <i data-lucide="type" class="w-4 h-4 text-amber-600"></i>
+          <span>ฟอนต์และขนาดตัวอักษร</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <!-- Font Selector -->
+          <div class="sm:col-span-7">
+            <label class="block text-xs font-medium text-slate-700 mb-1">รูปแบบฟอนต์</label>
+            <select id="cfg-font-family" onchange="applyTypography()" class="w-full h-9 bg-white border border-slate-300 rounded-xl px-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Sarabun" selected>Sarabun (สารบรรณ - ราชการ)</option>
+              <option value="Noto Sans Thai">Noto Sans Thai (อ่านง่าย สบายตา)</option>
+              <option value="Prompt">Prompt (พร้อม - ทันสมัย)</option>
+              <option value="Kanit">Kanit (คณิต - หัวกลมคมชัด)</option>
+              <option value="K2D">K2D (เคทูดี - กึ่งทางการ)</option>
+            </select>
+          </div>
+
+          <!-- Font Size Stepper starting at 14pt -->
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-medium text-slate-700 mb-1">ขนาดอักษร (pt)</label>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="adjustFontSize(-1)" title="ลดขนาดอักษร" class="w-8 h-9 flex-shrink-0 flex items-center justify-center bg-white border border-slate-300 rounded-xl hover:bg-slate-100 active:scale-95 text-slate-700 font-bold cursor-pointer">−</button>
+              <div id="font-size-display" class="w-full h-9 flex items-center justify-center bg-white border border-slate-300 rounded-xl text-xs font-bold text-indigo-700 select-none">14 pt</div>
+              <button type="button" onclick="adjustFontSize(1)" title="เพิ่มขนาดอักษร" class="w-8 h-9 flex-shrink-0 flex items-center justify-center bg-white border border-slate-300 rounded-xl hover:bg-slate-100 active:scale-95 text-slate-700 font-bold cursor-pointer">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Font Upload -->
+        <div class="pt-2 border-t border-amber-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="cfg-custom-font" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-white hover:bg-amber-100/70 text-amber-950 border border-amber-300 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-700"></i>
+              <span>อัปโหลดฟอนต์เอง (.ttf, .otf, .woff, .woff2)</span>
+            </label>
+            <button type="button" id="btn-clear-custom-font" onclick="clearCustomFont()" title="ล้างฟอนต์ที่อัปโหลด" class="hidden px-2.5 py-2 rounded-xl text-xs font-medium bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+              ล้าง
+            </button>
+          </div>
+          <input type="file" id="cfg-custom-font" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" onchange="handleCustomFontUpload(event)" class="sr-only">
+          <div id="custom-font-status" class="text-[11px] text-slate-600 flex items-center justify-between gap-2">
+            <span id="custom-font-name" class="truncate">ยังไม่ได้อัปโหลดฟอนต์เพิ่มเติม</span>
+          </div>
+          <p class="text-[10.5px] text-amber-900/75 leading-snug">
+            หมายเหตุ: ฟอนต์ที่อัปโหลดจะใช้งานได้เฉพาะในเบราว์เซอร์ปัจจุบันของเซสชันนี้
+          </p>
+        </div>
+      </div>
+
+      <!-- Section 2: รูปแบบข้อสอบและจำนวนข้อ -->
+      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-3.5">
+        <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+          <span>รูปแบบข้อสอบและจำนวนข้อ</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">ประเภทข้อสอบ</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="cfg-format" value="mcq" checked onchange="handleFormatChange()" class="peer sr-only">
+              <div class="text-center py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition">
+                ข้อกา 4 ตัวเลือก
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="cfg-format" value="written" onchange="handleFormatChange()" class="peer sr-only">
+              <div class="text-center py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition">
+                ข้อเขียนแสดงวิธีทำ
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนข้อต่อชุด</label>
+            <select id="cfg-count" onchange="regenerateAllSets(false)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="4">4 ข้อ</option>
+              <option value="5">5 ข้อ</option>
+              <option value="6" selected>6 ข้อ</option>
+              <option value="8">8 ข้อ</option>
+              <option value="10">10 ข้อ</option>
+              <option value="12">12 ข้อ</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ระดับตัวเลข</label>
+            <select id="cfg-difficulty" onchange="regenerateAllSets(false)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1">หลักพัน–หลักหมื่น</option>
+              <option value="2" selected>หลักหมื่น–หลักแสน</option>
+              <option value="3">หลักแสน–หลักล้าน</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="written-lines-box" class="hidden">
+          <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนบรรทัดแสดงวิธีทำต่อข้อ</label>
+          <select id="cfg-written-lines" onchange="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="3">3 บรรทัด</option>
+            <option value="4" selected>4 บรรทัด</option>
+            <option value="5">5 บรรทัด</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ระยะห่างระหว่างข้อ</label>
+            <select id="cfg-spacing" onchange="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="compact">ชิด</option>
+              <option value="normal" selected>ปานกลาง</option>
+              <option value="wide">กว้าง</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ขอบกระดาษ</label>
+            <select id="cfg-print-margin" onchange="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="none">ไม่มีขอบ</option>
+              <option value="narrow">แคบ</option>
+              <option value="normal" selected>มาตรฐาน</option>
+              <option value="wide">กว้าง</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: จัดการชุดใบงาน & หน้าปก -->
       <div class="bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-200/90 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 text-indigo-950 font-semibold text-sm">
@@ -175,168 +450,119 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">จำนวนชุด (1–20 ชุด)</label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">จำนวนชุด 1–20 ชุด</label>
             <div class="flex items-center gap-1">
               <button type="button" onclick="adjustSetCount(-1)" class="w-8 h-9 flex items-center justify-center bg-white border border-slate-300 rounded-xl hover:bg-slate-100 text-slate-700 font-bold cursor-pointer">−</button>
-              <input type="number" id="cfg-set-count" min="1" max="20" value="3" onchange="syncSetCount(this.value, true)" class="w-full h-9 text-center bg-white border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <input type="number" id="cfg-set-count" min="1" max="20" value="1" onchange="syncSetCount(this.value, true)" class="w-full h-9 text-center bg-white border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <button type="button" onclick="adjustSetCount(1)" class="w-8 h-9 flex items-center justify-center bg-white border border-slate-300 rounded-xl hover:bg-slate-100 text-slate-700 font-bold cursor-pointer">+</button>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">คำนำหน้าเลขชุด</label>
+            <label class="block text-xs font-medium text-slate-700 mb-1">คำนำหน้าชุด</label>
             <input type="text" id="cfg-set-prefix" value="ชุดที่" oninput="renderWorksheet()" class="w-full h-9 bg-white border border-slate-300 rounded-xl px-3 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
 
-        <!-- Cover Page Toggle & Settings -->
+        <!-- Cover Page Toggle -->
         <div class="bg-white rounded-xl border border-indigo-100 p-2.5 space-y-2.5">
           <label class="flex items-center justify-between cursor-pointer">
             <div class="flex items-center gap-2">
               <i data-lucide="book" class="w-4 h-4 text-indigo-600"></i>
-              <span class="text-xs font-semibold text-slate-800">เพิ่มหน้าปกแบบฝึกหัด (Cover Page)</span>
+              <span class="text-xs font-semibold text-slate-800">เพิ่มหน้าปกแบบฝึกหัด</span>
             </div>
             <input type="checkbox" id="cfg-cover-page" checked onchange="renderWorksheet()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
           </label>
 
           <div id="cover-options-box" class="space-y-2 pt-2 border-t border-slate-100">
             <div>
-              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">ชื่อเล่มแบบฝึกหัด (หน้าปก)</label>
-              <input type="text" id="cover-title" value="รวมชุดแบบฝึกทักษะคณิตศาสตร์ แนวข้อสอบ O-NET ป.6" oninput="renderWorksheet()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">หัวข้อย่อย / คำอธิบายเล่ม</label>
-              <input type="text" id="cover-subtitle" value="เรื่อง การบวก ลบ คูณ หารระคน (จำนวนนับ)" oninput="renderWorksheet()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">ชื่อโรงเรียน</label>
+              <input type="text" id="cover-school" value="" placeholder="เว้นว่างได้หากไม่ต้องการแสดง" oninput="renderWorksheet()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">ภาคเรียน / ปีการศึกษา</label>
-                <input type="text" id="cover-term" value="ปีการศึกษา 2569" oninput="renderWorksheet()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">ครูผู้สอน</label>
+                <input type="text" id="cover-teacher" value="" placeholder="ระบุชื่อครูผู้สอน" oninput="renderWorksheet()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">ชื่อครูผู้สอน / ผู้จัดทำ</label>
-                <input type="text" id="cover-teacher" value="กลุ่มสาระการเรียนรู้คณิตศาสตร์" oninput="renderWorksheet()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">ปีการศึกษา</label>
+                <input type="text" id="cover-year" value="2569" oninput="renderWorksheet()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Section 1: จำนวนข้อ & รูปแบบใบงาน -->
-      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-3.5">
+      <!-- Section 4: หัวใบงานและระดับชั้น -->
+      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
         <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
-          <span>ตั้งค่าโจทย์และรูปแบบ (ต่อชุด)</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนข้อต่อชุด</label>
-            <select id="cfg-count" onchange="regenerateAllSets(false)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="4">4 ข้อ (พอดี 1 หน้าใหญ่)</option>
-              <option value="5">5 ข้อ</option>
-              <option value="6" selected>6 ข้อ (แนะนำสำหรับ A4)</option>
-              <option value="8">8 ข้อ</option>
-              <option value="10">10 ข้อ</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ระดับตัวเลข</label>
-            <select id="cfg-difficulty" onchange="regenerateAllSets(false)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="1">ง่าย: หลักพัน–หลักหมื่น</option>
-              <option value="2" selected>กลาง: หลักหมื่น–หลักแสน (O-NET)</option>
-              <option value="3">ยาก: หลักแสน–หลักล้าน</option>
-            </select>
-          </div>
+          <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
+          <span>ข้อมูลหัวใบงาน</span>
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">รูปแบบการตอบ</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="cfg-format" value="mcq" checked onchange="renderWorksheet()" class="peer sr-only">
-              <div class="text-center py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition">
-                ปรนัย 4 ตัวเลือก (1-4)
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="cfg-format" value="written" onchange="renderWorksheet()" class="peer sr-only">
-              <div class="text-center py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition">
-                อัตนัย / แสดงวิธีทำ
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <div id="written-lines-box" class="hidden">
-          <label class="block text-xs font-medium text-slate-600 mb-1">พื้นที่บรรทัดแสดงวิธีทำต่อข้อ</label>
-          <select id="cfg-written-lines" onchange="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="3">3 บรรทัด (กะทัดรัด)</option>
-            <option value="4" selected>4 บรรทัด (มาตรฐาน)</option>
-            <option value="6">6 บรรทัด (แสดงวิธีทำละเอียด)</option>
-          </select>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">ชื่อแบบฝึกหัด</label>
+          <input type="text" id="hdr-title" value="แบบฝึกหัดการบวก ลบ คูณ หารระคน (O-NET)" oninput="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">สำนวนคำถาม</label>
-          <select id="cfg-phrasing" onchange="regenerateAllSets(false)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="mixed" selected>สุ่มคละแบบข้อสอบ O-NET จริง</option>
-            <option value="direct">โจทย์สัญลักษณ์ล้วน (... เท่ากับข้อใด)</option>
-            <option value="prefix">ขึ้นต้นด้วย "ผลลัพธ์ของ ... เท่ากับข้อใด"</option>
-          </select>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">ระดับชั้น</label>
+          <input type="text" id="hdr-grade" value="ชั้นประถมศึกษาปีที่ 6" oninput="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
+
+        <label class="flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-xs font-medium text-slate-700">แสดงบรรทัด ชื่อ-สกุล / ระดับชั้น / เลขที่</span>
+          <input type="checkbox" id="hdr-show-student" checked onchange="renderWorksheet()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+        </label>
       </div>
 
-      <!-- Section 2: โครงสร้างสมการ -->
+      <!-- Section 5: โครงสร้างสมการ -->
       <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
-            <i data-lucide="parentheses" class="w-4 h-4 text-indigo-600"></i>
-            <span>โครงสร้างสมการที่ต้องการสุ่ม</span>
-          </div>
+        <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
+          <i data-lucide="parentheses" class="w-4 h-4 text-indigo-600"></i>
+          <span>โครงสร้างสมการที่ต้องการสุ่ม</span>
         </div>
 
         <div class="space-y-2 text-xs">
           <label class="flex items-start gap-2.5 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
             <input type="checkbox" id="pat-one-paren" checked onchange="handlePatternChange()" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
             <div>
-              <span class="font-semibold text-slate-800 block">มีวงเล็บ 1 วงเล็บ + คูณ</span>
-              <span class="text-slate-500">เช่น 3,000 + (115,000 - 88,000) × 20</span>
+              <span class="font-semibold text-slate-800 block">วงเล็บ 1 วงเล็บ + คูณ</span>
+              <span class="text-slate-500">เช่น 3,000 + (115,000 − 88,000) × 20</span>
             </div>
           </label>
 
           <label class="flex items-start gap-2.5 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
             <input type="checkbox" id="pat-two-paren" checked onchange="handlePatternChange()" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
             <div>
-              <span class="font-semibold text-slate-800 block">มีวงเล็บ 2 วงเล็บ (บวก/ลบ กับ คูณ)</span>
-              <span class="text-slate-500">เช่น (348,951 - 159,843) + (9,108 × 15)</span>
+              <span class="font-semibold text-slate-800 block">วงเล็บ 2 วงเล็บ บวก/ลบ กับ คูณ</span>
+              <span class="text-slate-500">เช่น (348,951 − 159,843) + (9,108 × 15)</span>
             </div>
           </label>
 
           <label class="flex items-start gap-2.5 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
             <input type="checkbox" id="pat-no-paren-mul" checked onchange="handlePatternChange()" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
             <div>
-              <span class="font-semibold text-slate-800 block">วัดลำดับการคำนวณ (คูณอยู่นอกวงเล็บ)</span>
-              <span class="text-slate-500">เช่น (200,000 - 15,050) + 2,000 × 35</span>
+              <span class="font-semibold text-slate-800 block">วัดลำดับการคำนวณ ทำคูณก่อนบวก/ลบ</span>
+              <span class="text-slate-500">เช่น (200,000 − 15,050) + 2,000 × 35</span>
             </div>
           </label>
 
           <label class="flex items-start gap-2.5 p-2 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 transition">
             <input type="checkbox" id="pat-division" checked onchange="handlePatternChange()" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
             <div>
-              <span class="font-semibold text-slate-800 block">รวมการหารลงตัว (ตั้งหารง่าย ไม่มีเศษ)</span>
-              <span class="text-slate-500">เช่น (145,200 - 68,400) + (4,320 ÷ 12)</span>
+              <span class="font-semibold text-slate-800 block">รวมการหารลงตัว ไม่มีเศษ</span>
+              <span class="text-slate-500">เช่น (145,200 − 68,400) + (4,320 ÷ 12)</span>
             </div>
           </label>
         </div>
       </div>
 
-      <!-- Section 3: เฉลยและการจัดหน้า -->
+      <!-- Section 6: เฉลย -->
       <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-3">
         <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
           <i data-lucide="file-check-2" class="w-4 h-4 text-indigo-600"></i>
-          <span>การจัดเรียงเฉลยและหน้ากระดาษ</span>
+          <span>การแสดงเฉลย</span>
         </div>
 
         <label class="flex items-center justify-between p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
@@ -354,168 +580,294 @@
           </label>
 
           <div id="key-placement-box" class="pt-2 border-t border-slate-100">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">ตำแหน่งหน้าเฉลยเมื่อทำรูปเล่ม</label>
+            <label class="block text-[11px] font-medium text-slate-500 mb-1">ตำแหน่งหน้าเฉลย</label>
             <select id="cfg-key-placement" onchange="renderWorksheet()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="end_of_book" selected>รวมเฉลยทุกชุดไว้ท้ายเล่ม (เหมาะทำหนังสือ)</option>
-              <option value="after_each_set">แทรกเฉลยไว้ท้ายแต่ละชุด (เหมาะแจกทีละชุด)</option>
+              <option value="end_of_book" selected>รวมเฉลยทุกชุดไว้ท้ายเล่ม</option>
+              <option value="after_each_set">แทรกเฉลยไว้ท้ายแต่ละชุด</option>
             </select>
           </div>
         </div>
-
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ขนาดตัวอักษร</label>
-            <select id="cfg-font-size" onchange="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="text-[15px]">เล็ก (15px)</option>
-              <option value="text-[17px]" selected>มาตรฐาน (17px)</option>
-              <option value="text-[19px]">ใหญ่ (19px)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ระยะห่างระหว่างข้อ</label>
-            <select id="cfg-spacing" onchange="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="space-y-4">ชิด (ประหยัดกระดาษ)</option>
-              <option value="space-y-7" selected>ปานกลาง (กำลังดี)</option>
-              <option value="space-y-11">กว้าง (มีที่ทดเลข)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 4: หัวใบงาน -->
-      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
-        <div class="flex items-center gap-2 text-slate-800 font-semibold text-sm">
-          <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
-          <span>ข้อมูลหัวใบงานแต่ละชุด</span>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-medium text-slate-500 mb-1">ชื่อโรงเรียน / หน่วยงาน</label>
-          <input type="text" id="hdr-school" value="โรงเรียนวัดดอนโพธิ์ทอง" oninput="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-medium text-slate-500 mb-1">ชื่อใบงาน</label>
-          <input type="text" id="hdr-title" value="ใบงานคณิตศาสตร์ เรื่อง การบวก ลบ คูณ หารระคน (แนวข้อสอบ O-NET)" oninput="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-medium text-slate-500 mb-1">คำชี้แจง</label>
-          <input type="text" id="hdr-instruction" value="คำชี้แจง : ให้นักเรียนแสดงวิธีคิดและเลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว" oninput="renderWorksheet()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-        </div>
-
-        <label class="flex items-center justify-between pt-1 cursor-pointer">
-          <span class="text-xs font-medium text-slate-700">แสดงช่องกรอก ชื่อ-สกุล / ชั้น / เลขที่</span>
-          <input type="checkbox" id="hdr-show-student" checked onchange="renderWorksheet()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
-        </label>
       </div>
 
     </div>
   </aside>
 
-  <!-- Right Main Preview Area -->
+  <!-- Right Preview Area -->
   <main class="flex-1 flex flex-col min-w-0">
-    <!-- Top Navigation & Booklet Bar (Hidden when printing) -->
+    <!-- Top Navigation Bar -->
     <div class="no-print bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-2.5 flex flex-col gap-2.5 sticky top-0 z-10">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            พร้อมพิมพ์รูปเล่ม A4
+            พร้อมพิมพ์ขนาด A4
           </span>
           <span id="summary-pages-text" class="text-xs text-slate-500 font-medium"></span>
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- View Mode Switcher -->
           <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs">
-            <button id="btn-view-all" onclick="setViewMode('all')" class="px-2.5 py-1 rounded-md font-medium bg-white text-indigo-700 shadow-sm transition cursor-pointer">
+            <button type="button" id="btn-view-all" onclick="setViewMode('all')" class="px-2.5 py-1 rounded-md font-medium bg-white text-indigo-700 shadow-sm transition cursor-pointer">
               แสดงเรียงทั้งเล่ม
             </button>
-            <button id="btn-view-single" onclick="setViewMode('single')" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            <button type="button" id="btn-view-single" onclick="setViewMode('single')" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
               ดูทีละชุด
             </button>
           </div>
 
-          <button onclick="copyAllText()" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-3 py-1.5 rounded-lg transition cursor-pointer">
+          <button type="button" onclick="copyAllText()" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-3 py-1.5 rounded-lg transition cursor-pointer">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">คัดลอกทั้งเล่ม</span>
+            <span class="hidden sm:inline">คัดลอกข้อความ</span>
           </button>
         </div>
       </div>
 
-      <!-- Set Tabs Bar -->
-      <div id="set-tabs-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        <!-- Populated dynamically by JS -->
-      </div>
+      <!-- Set Navigation Tabs -->
+      <div id="set-tabs-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
     </div>
 
-    <!-- A4 Worksheet Container -->
+    <!-- A4 Output Wrapper -->
     <div class="a4-wrapper print-container flex-1 py-6 px-4 sm:px-8 overflow-y-auto">
       <div id="worksheet-output"></div>
     </div>
   </main>
 
   <script>
-    // Global state storing array of sets: [ { id, questions: [...] }, ... ]
+    // Global Application State
     let worksheetSets = [];
     let viewMode = 'all'; // 'all' | 'single'
-    let activeSetIndex = 0; // Used when viewMode === 'single'
+    let activeSetIndex = 0;
+    let currentFontSizePt = 14;
+    let customFontState = {
+      family: '',
+      label: '',
+      url: '',
+      loaded: false
+    };
 
-    // Helper: Format number with commas (e.g., 115000 -> "115,000")
+    // Safe HTML escaping
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Toast notification helper
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // Typography Controls
+    function adjustFontSize(delta) {
+      currentFontSizePt = Math.min(22, Math.max(12, currentFontSizePt + delta));
+      applyTypography();
+    }
+
+    function applyTypography() {
+      const fontSelect = document.getElementById('cfg-font-family');
+      const selectedFont = fontSelect ? fontSelect.value : 'Sarabun';
+      let fontStack;
+
+      if (selectedFont === 'custom' && customFontState.loaded) {
+        fontStack = `'${customFontState.family}', 'Sarabun', 'TH Sarabun New', sans-serif`;
+      } else if (selectedFont === 'Sarabun') {
+        fontStack = `'Sarabun', 'TH Sarabun New', sans-serif`;
+      } else {
+        fontStack = `'${selectedFont}', 'Sarabun', sans-serif`;
+      }
+
+      document.documentElement.style.setProperty('--worksheet-font', fontStack);
+      document.documentElement.style.setProperty('--base-font-size', `${currentFontSizePt}pt`);
+
+      const sizeDisplay = document.getElementById('font-size-display');
+      if (sizeDisplay) sizeDisplay.textContent = `${currentFontSizePt} pt`;
+
+      requestAnimationFrame(resizeTitles);
+    }
+
+    function updateCustomFontUI() {
+      const select = document.getElementById('cfg-font-family');
+      const nameEl = document.getElementById('custom-font-name');
+      const clearBtn = document.getElementById('btn-clear-custom-font');
+      if (!select || !nameEl || !clearBtn) return;
+
+      const existingOption = select.querySelector('option[value="custom"]');
+
+      if (customFontState.loaded) {
+        if (!existingOption) {
+          const opt = document.createElement('option');
+          opt.value = 'custom';
+          opt.textContent = `ฟอนต์อัปโหลด: ${customFontState.label}`;
+          select.prepend(opt);
+        } else {
+          existingOption.textContent = `ฟอนต์อัปโหลด: ${customFontState.label}`;
+        }
+        select.value = 'custom';
+        nameEl.textContent = `กำลังใช้งาน: ${customFontState.label}`;
+        nameEl.className = 'truncate font-semibold text-emerald-700';
+        clearBtn.classList.remove('hidden');
+      } else {
+        if (existingOption) existingOption.remove();
+        if (select.value === 'custom') select.value = 'Sarabun';
+        nameEl.textContent = 'ยังไม่ได้อัปโหลดฟอนต์เพิ่มเติม';
+        nameEl.className = 'truncate text-slate-600';
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    async function handleCustomFontUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const validExt = /\.(ttf|otf|woff|woff2)$/i;
+      if (!validExt.test(file.name)) {
+        showToast('กรุณาเลือกไฟล์ฟอนต์ .ttf, .otf, .woff หรือ .woff2');
+        event.target.value = '';
+        return;
+      }
+
+      try {
+        if (customFontState.url) {
+          URL.revokeObjectURL(customFontState.url);
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        const fontFamilyName = `UploadedCustomFont_${Date.now()}`;
+        const fontFace = new FontFace(fontFamilyName, `url(${objectUrl})`);
+        const loadedFace = await fontFace.load();
+        document.fonts.add(loadedFace);
+
+        const cleanLabel = file.name.replace(validExt, '');
+        customFontState = {
+          family: fontFamilyName,
+          label: cleanLabel,
+          url: objectUrl,
+          loaded: true
+        };
+
+        try {
+          sessionStorage.setItem('onet_custom_font_label', cleanLabel);
+        } catch (e) {}
+
+        updateCustomFontUI();
+        applyTypography();
+        showToast(`โหลดฟอนต์ "${cleanLabel}" เรียบร้อยแล้ว`);
+      } catch (err) {
+        showToast('ไม่สามารถโหลดไฟล์ฟอนต์นี้ได้');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function clearCustomFont() {
+      if (customFontState.url) {
+        URL.revokeObjectURL(customFontState.url);
+      }
+      for (const face of Array.from(document.fonts)) {
+        if (face.family.startsWith('UploadedCustomFont_')) {
+          document.fonts.delete(face);
+        }
+      }
+      customFontState = {
+        family: '',
+        label: '',
+        url: '',
+        loaded: false
+      };
+      try {
+        sessionStorage.removeItem('onet_custom_font_label');
+      } catch (e) {}
+
+      updateCustomFontUI();
+      applyTypography();
+      showToast('ล้างฟอนต์ที่อัปโหลดแล้ว');
+    }
+
+    // Auto-fit titles gently while keeping clean line breaks
+    function resizeTitles() {
+      const titles = document.querySelectorAll('.no-tear-title');
+      titles.forEach((el) => {
+        const baseScale = parseFloat(el.getAttribute('data-scale')) || 1.2;
+        const maxPx = (currentFontSizePt * 1.3333) * baseScale;
+        const minPx = 12;
+
+        el.style.fontSize = `${maxPx}px`;
+        const parent = el.parentElement;
+        if (!parent) return;
+
+        const availableWidth = parent.clientWidth;
+        if (availableWidth <= 0) return;
+
+        let currentPx = maxPx;
+        let guard = 0;
+        while (el.scrollWidth > availableWidth + 2 && currentPx > minPx && guard < 50) {
+          currentPx -= 0.5;
+          el.style.fontSize = `${currentPx}px`;
+          guard++;
+        }
+      });
+    }
+
+    // Switch default question count when changing between MCQ (6) and Written (8)
+    function handleFormatChange() {
+      const checkedFormat = document.querySelector('input[name="cfg-format"]:checked');
+      const format = checkedFormat ? checkedFormat.value : 'mcq';
+      const countSelect = document.getElementById('cfg-count');
+      if (countSelect) {
+        countSelect.value = format === 'written' ? '8' : '6';
+      }
+      regenerateAllSets(false);
+    }
+
+    // Number formatting & math helpers
     function fmt(num) {
       return Math.round(num).toLocaleString('en-US');
     }
 
-    // Helper: Random integer in [min, max] inclusive
     function randInt(min, max) {
       return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    // Helper: Pick random element from array
     function pick(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    // Helper: Generate student-friendly multiplier (easy to multiply by hand)
     function getFriendlyMultiplier(difficulty) {
-      if (difficulty === '1') {
-        return pick([4, 5, 6, 7, 8, 9, 10, 12, 15, 20]);
-      } else if (difficulty === '2') {
-        return pick([12, 13, 14, 15, 16, 18, 20, 21, 24, 25, 30, 32, 35]);
-      } else {
-        return pick([14, 15, 16, 18, 22, 24, 25, 28, 32, 35, 36, 42, 45]);
-      }
+      if (difficulty === '1') return pick([4, 5, 6, 7, 8, 9, 10, 12, 15, 20]);
+      if (difficulty === '2') return pick([12, 13, 14, 15, 16, 18, 20, 21, 24, 25, 30, 32, 35]);
+      return pick([14, 15, 16, 18, 22, 24, 25, 28, 32, 35, 36, 42, 45]);
     }
 
-    // Helper: Generate student-friendly divisor (1-digit 2-9 or clean 2-digit numbers)
     function getFriendlyDivisor(difficulty) {
-      if (difficulty === '1') {
-        return pick([2, 3, 4, 5, 6, 7, 8, 9, 10]);
-      } else if (difficulty === '2') {
-        return pick([4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 20, 25, 30]);
-      } else {
-        return pick([6, 8, 9, 11, 12, 15, 20, 25, 30, 40, 50]);
-      }
+      if (difficulty === '1') return pick([2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      if (difficulty === '2') return pick([4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 20, 25, 30]);
+      return pick([6, 8, 9, 11, 12, 15, 20, 25, 30, 40, 50]);
     }
 
-    // Helper: Generate a clean number (mix of round thousands/hundreds and realistic digits like O-NET)
     function genOperand(difficulty, allowCleanRound = true) {
       const isRound = allowCleanRound && Math.random() < 0.45;
       if (difficulty === '1') {
-        if (isRound) return randInt(12, 95) * 1000;
-        return randInt(10500, 89500);
+        return isRound ? randInt(12, 95) * 1000 : randInt(10500, 89500);
       } else if (difficulty === '2') {
-        if (isRound) return randInt(11, 45) * 10000 + pick([0, 5000, 2000, 8000]);
-        return randInt(105400, 489500);
+        return isRound ? randInt(11, 45) * 10000 + pick([0, 5000, 2000, 8000]) : randInt(105400, 489500);
       } else {
-        if (isRound) return randInt(12, 65) * 100000 + pick([0, 50000, 25000]);
-        return randInt(1050000, 5890000);
+        return isRound ? randInt(12, 65) * 100000 + pick([0, 50000, 25000]) : randInt(1050000, 5890000);
       }
     }
 
-    // Generate distractors (3 wrong choices + 1 correct answer)
     function generateChoices(correct, wrongCandidates) {
       const choicesSet = new Set([correct]);
 
@@ -531,37 +883,32 @@
       let safety = 0;
       while (choicesSet.size < 4 && safety < 50) {
         safety++;
-        const offset = pick(offsets);
-        const candidate = correct + offset;
+        const candidate = correct + pick(offsets);
         if (candidate > 0 && candidate !== correct) {
           choicesSet.add(candidate);
         }
       }
 
       const sortedChoices = Array.from(choicesSet).sort((a, b) => a - b);
-      const correctIndex = sortedChoices.indexOf(correct);
-
       return {
         choices: sortedChoices,
-        correctIndex
+        correctIndex: sortedChoices.indexOf(correct)
       };
     }
 
-    // Core Generator for a single problem
+    // Single Problem Generator (100% Exact Integers)
     function createSingleProblem() {
-      const difficulty = document.getElementById('cfg-difficulty').value;
-      const phrasingMode = document.getElementById('cfg-phrasing').value;
+      const diffEl = document.getElementById('cfg-difficulty');
+      const difficulty = diffEl ? diffEl.value : '2';
 
       const enabledPatterns = [];
-      if (document.getElementById('pat-one-paren').checked) enabledPatterns.push('one_paren');
-      if (document.getElementById('pat-two-paren').checked) enabledPatterns.push('two_paren');
-      if (document.getElementById('pat-no-paren-mul').checked) enabledPatterns.push('no_paren_mul');
-      if (document.getElementById('pat-division').checked) enabledPatterns.push('division');
-
+      if (document.getElementById('pat-one-paren')?.checked) enabledPatterns.push('one_paren');
+      if (document.getElementById('pat-two-paren')?.checked) enabledPatterns.push('two_paren');
+      if (document.getElementById('pat-no-paren-mul')?.checked) enabledPatterns.push('no_paren_mul');
+      if (document.getElementById('pat-division')?.checked) enabledPatterns.push('division');
       if (enabledPatterns.length === 0) enabledPatterns.push('one_paren');
 
       const pattern = pick(enabledPatterns);
-
       let expression = '';
       let correct = 0;
       let distractors = [];
@@ -578,17 +925,15 @@
         const B = C + diffVal;
         const prod = diffVal * mul;
 
-        const useSubtractOuter = Math.random() < 0.35;
-        if (useSubtractOuter) {
+        if (Math.random() < 0.35) {
           const A = prod + (difficulty === '1' ? randInt(15, 90) * 100 : difficulty === '2' ? randInt(15, 180) * 1000 : randInt(15, 95) * 10000);
           correct = A - prod;
           expression = `${fmt(A)} − (${fmt(B)} − ${fmt(C)}) × ${fmt(mul)}`;
-
-          const d1 = (A - diffVal) * mul;
-          const d2 = A + prod;
-          const d3 = A - ((diffVal + (difficulty === '1' ? 100 : 10000)) * mul);
-          distractors = [d1, d2, d3];
-
+          distractors = [
+            Math.abs((A - diffVal) * mul),
+            A + prod,
+            Math.abs(A - ((diffVal + (difficulty === '1' ? 100 : 10000)) * mul))
+          ];
           steps = [
             `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บ: ${fmt(B)} − ${fmt(C)} = ${fmt(diffVal)}`,
             `ขั้นที่ 2 นำผลลัพธ์มาคูณ: ${fmt(diffVal)} × ${fmt(mul)} = ${fmt(prod)}`,
@@ -598,13 +943,12 @@
           const A = difficulty === '1' ? randInt(15, 95) * 100 : difficulty === '2' ? randInt(2, 45) * 1000 : randInt(2, 85) * 10000;
           correct = A + prod;
           expression = `${fmt(A)} + (${fmt(B)} − ${fmt(C)}) × ${fmt(mul)}`;
-
-          const d1 = (A + diffVal) * mul;
           const stepErr = difficulty === '1' ? 100 : (difficulty === '2' ? 1000 : 10000);
-          const d2 = A + ((diffVal + stepErr) * mul);
-          const d3 = A + ((diffVal - stepErr) * mul);
-          distractors = [d1, d2, d3];
-
+          distractors = [
+            (A + diffVal) * mul,
+            A + ((diffVal + stepErr) * mul),
+            Math.abs(A + ((diffVal - stepErr) * mul))
+          ];
           steps = [
             `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บ: ${fmt(B)} − ${fmt(C)} = ${fmt(diffVal)}`,
             `ขั้นที่ 2 นำผลลัพธ์มาคูณ: ${fmt(diffVal)} × ${fmt(mul)} = ${fmt(prod)}`,
@@ -623,35 +967,32 @@
         const B = difficulty === '1' ? randInt(105, 450) * 10 : difficulty === '2' ? randInt(105, 850) * 50 : randInt(120, 650) * 500;
         const A = B + (difficulty === '1' ? randInt(25, 95) * 100 : difficulty === '2' ? randInt(45, 250) * 1000 : randInt(45, 250) * 10000);
 
-        const isSub = Math.random() < 0.35 && (A - B) > prod;
-        if (isSub) {
+        if (Math.random() < 0.35 && (A - B) > prod) {
           const leftVal = A - B;
           correct = leftVal - prod;
           expression = `(${fmt(A)} − ${fmt(B)}) − ${fmt(C)} × ${fmt(mul)}`;
-
-          const d1 = Math.abs((leftVal - C) * mul);
-          const d2 = leftVal + prod;
-          const d3 = correct + (difficulty === '1' ? 100 : 1000);
-          distractors = [d1, d2, d3];
-
+          distractors = [
+            Math.abs((leftVal - C) * mul),
+            leftVal + prod,
+            correct + (difficulty === '1' ? 100 : 1000)
+          ];
           steps = [
             `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บ: ${fmt(A)} − ${fmt(B)} = ${fmt(leftVal)}`,
-            `ขั้นที่ 2 หาผลคูณ (ทำคูณก่อนลบ): ${fmt(C)} × ${fmt(mul)} = ${fmt(prod)}`,
+            `ขั้นที่ 2 หาผลคูณ ทำคูณก่อนลบ: ${fmt(C)} × ${fmt(mul)} = ${fmt(prod)}`,
             `ขั้นที่ 3 นำผลลัพธ์มาลบกัน: ${fmt(leftVal)} − ${fmt(prod)} = ${fmt(correct)}`
           ];
         } else {
           const leftVal = A - B;
           correct = leftVal + prod;
           expression = `(${fmt(A)} − ${fmt(B)}) + ${fmt(C)} × ${fmt(mul)}`;
-
-          const d1 = (leftVal + C) * mul;
-          const d2 = Math.abs(leftVal - prod);
-          const d3 = correct - (difficulty === '1' ? 100 : 10000);
-          distractors = [d1, d2, d3];
-
+          distractors = [
+            (leftVal + C) * mul,
+            Math.abs(leftVal - prod),
+            Math.abs(correct - (difficulty === '1' ? 100 : 10000))
+          ];
           steps = [
             `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บ: ${fmt(A)} − ${fmt(B)} = ${fmt(leftVal)}`,
-            `ขั้นที่ 2 หาผลคูณ (ทำคูณก่อนบวก): ${fmt(C)} × ${fmt(mul)} = ${fmt(prod)}`,
+            `ขั้นที่ 2 หาผลคูณ ทำคูณก่อนบวก: ${fmt(C)} × ${fmt(mul)} = ${fmt(prod)}`,
             `ขั้นที่ 3 นำผลลัพธ์มาบวกกัน: ${fmt(leftVal)} + ${fmt(prod)} = ${fmt(correct)}`
           ];
         }
@@ -667,7 +1008,6 @@
         const B = genOperand(difficulty, false);
         const A = B + (difficulty === '1' ? randInt(1250, 8950) : difficulty === '2' ? randInt(45000, 245000) : randInt(350000, 1850000));
         const subVal = A - B;
-
         correct = subVal + prod;
 
         if (Math.random() < 0.5) {
@@ -686,12 +1026,13 @@
           ];
         }
 
-        const d1 = correct + 10;
-        const d2 = correct - 10;
-        const d3 = correct + (difficulty === '1' ? 100 : 10000);
-        distractors = [d1, d2, d3];
+        distractors = [
+          correct + 10,
+          Math.max(10, correct - 10),
+          correct + (difficulty === '1' ? 100 : 10000)
+        ];
 
-      } else if (pattern === 'division') {
+      } else {
         const divisor = getFriendlyDivisor(difficulty);
         let quotient;
         if (difficulty === '1') quotient = randInt(12, 95) * 10;
@@ -704,15 +1045,13 @@
           const B = genOperand(difficulty, true);
           const A = B + (difficulty === '1' ? randInt(15, 85) * 100 : difficulty === '2' ? randInt(25, 195) * 1000 : randInt(25, 195) * 10000);
           const subVal = A - B;
-
           correct = subVal + quotient;
           expression = `(${fmt(A)} − ${fmt(B)}) + (${fmt(dividend)} ÷ ${fmt(divisor)})`;
-
-          const d1 = Math.abs(subVal - quotient);
-          const d2 = correct + (difficulty === '1' ? 100 : 1000);
-          const d3 = correct - (difficulty === '1' ? 10 : 100);
-          distractors = [d1, d2, d3];
-
+          distractors = [
+            Math.abs(subVal - quotient),
+            correct + (difficulty === '1' ? 100 : 1000),
+            Math.max(10, correct - (difficulty === '1' ? 10 : 100))
+          ];
           steps = [
             `ขั้นที่ 1 หาผลลัพธ์ในวงเล็บแรก: ${fmt(A)} − ${fmt(B)} = ${fmt(subVal)}`,
             `ขั้นที่ 2 หาผลหารในวงเล็บหลัง: ${fmt(dividend)} ÷ ${fmt(divisor)} = ${fmt(quotient)}`,
@@ -722,15 +1061,13 @@
           const mul = pick([2, 3, 4, 5, 6, 8, 10, 12, 15, 20]);
           const prod = quotient * mul;
           const A = difficulty === '1' ? randInt(12, 85) * 100 : difficulty === '2' ? randInt(15, 150) * 1000 : randInt(15, 150) * 10000;
-
           correct = A + prod;
           expression = `${fmt(A)} + (${fmt(dividend)} ÷ ${fmt(divisor)}) × ${fmt(mul)}`;
-
-          const d1 = (A + quotient) * mul;
-          const d2 = A + quotient;
-          const d3 = correct + (difficulty === '1' ? 100 : 1000);
-          distractors = [d1, d2, d3];
-
+          distractors = [
+            (A + quotient) * mul,
+            A + quotient,
+            correct + (difficulty === '1' ? 100 : 1000)
+          ];
           steps = [
             `ขั้นที่ 1 หาผลหารในวงเล็บ: ${fmt(dividend)} ÷ ${fmt(divisor)} = ${fmt(quotient)}`,
             `ขั้นที่ 2 นำผลหารมาคูณ: ${fmt(quotient)} × ${fmt(mul)} = ${fmt(prod)}`,
@@ -739,22 +1076,16 @@
         }
       }
 
+      const stylePick = randInt(1, 3);
       let fullQuestionText = '';
-      if (phrasingMode === 'direct') {
-        fullQuestionText = `${expression} เท่ากับข้อใด`;
-      } else if (phrasingMode === 'prefix') {
-        fullQuestionText = `ผลลัพธ์ของ ${expression} เท่ากับข้อใด`;
-      } else {
-        const stylePick = randInt(1, 3);
-        if (stylePick === 1) fullQuestionText = `${expression} เท่ากับข้อใด`;
-        else if (stylePick === 2) fullQuestionText = `${expression} เท่ากับเท่าใด`;
-        else fullQuestionText = `ผลลัพธ์ของ ${expression} เท่ากับข้อใด`;
-      }
+      if (stylePick === 1) fullQuestionText = `${expression} เท่ากับข้อใด`;
+      else if (stylePick === 2) fullQuestionText = `${expression} เท่ากับเท่าใด`;
+      else fullQuestionText = `ผลลัพธ์ของ ${expression} เท่ากับข้อใด`;
 
       const { choices, correctIndex } = generateChoices(correct, distractors);
 
       return {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()),
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         expression,
         fullQuestionText,
         correct,
@@ -764,7 +1095,6 @@
       };
     }
 
-    // Build a set of unique questions (deduplicated by expression string)
     function buildUniqueQuestionSet(count, globalExpressionSet) {
       const questions = [];
       for (let i = 0; i < count; i++) {
@@ -780,31 +1110,31 @@
       return questions;
     }
 
-    // Ensure at least one pattern checkbox remains checked
     function handlePatternChange() {
       const ids = ['pat-one-paren', 'pat-two-paren', 'pat-no-paren-mul', 'pat-division'];
-      const anyChecked = ids.some(id => document.getElementById(id).checked);
+      const anyChecked = ids.some(id => document.getElementById(id)?.checked);
       if (!anyChecked) {
-        document.getElementById('pat-one-paren').checked = true;
+        const fallback = document.getElementById('pat-one-paren');
+        if (fallback) fallback.checked = true;
         showToast('ต้องเลือกโครงสร้างสมการอย่างน้อย 1 รูปแบบ');
       }
       regenerateAllSets(false);
     }
 
-    // Adjust set count via +/- buttons
     function adjustSetCount(delta) {
       const input = document.getElementById('cfg-set-count');
+      if (!input) return;
       const nextVal = Math.min(20, Math.max(1, (parseInt(input.value, 10) || 1) + delta));
       input.value = nextVal;
       syncSetCount(nextVal, true);
     }
 
-    // Add or trim sets smoothly without losing existing sets when increasing
     function syncSetCount(rawVal, notify = false) {
       const targetCount = Math.min(20, Math.max(1, parseInt(rawVal, 10) || 1));
-      document.getElementById('cfg-set-count').value = targetCount;
+      const input = document.getElementById('cfg-set-count');
+      if (input) input.value = targetCount;
 
-      const qPerSet = parseInt(document.getElementById('cfg-count').value, 10) || 6;
+      const qPerSet = parseInt(document.getElementById('cfg-count')?.value, 10) || 6;
       const existingExpressions = new Set();
       worksheetSets.forEach(s => s.questions.forEach(q => existingExpressions.add(q.expression)));
 
@@ -812,7 +1142,7 @@
         const added = targetCount - worksheetSets.length;
         for (let i = 0; i < added; i++) {
           worksheetSets.push({
-            id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()),
+            id: `set_${Date.now()}_${i}`,
             questions: buildUniqueQuestionSet(qPerSet, existingExpressions)
           });
         }
@@ -828,14 +1158,14 @@
       renderWorksheet();
     }
 
-    // Remove a specific set by index
     function removeSet(setIdx) {
       if (worksheetSets.length <= 1) {
         showToast('ต้องมีใบงานอย่างน้อย 1 ชุด');
         return;
       }
       worksheetSets.splice(setIdx, 1);
-      document.getElementById('cfg-set-count').value = worksheetSets.length;
+      const input = document.getElementById('cfg-set-count');
+      if (input) input.value = worksheetSets.length;
       if (activeSetIndex >= worksheetSets.length) {
         activeSetIndex = worksheetSets.length - 1;
       }
@@ -843,16 +1173,15 @@
       showToast(`ลบชุดที่ ${setIdx + 1} ออกเรียบร้อยแล้ว`);
     }
 
-    // Regenerate all sets in the booklet
     function regenerateAllSets(notify = false) {
-      const setCount = Math.min(20, Math.max(1, parseInt(document.getElementById('cfg-set-count').value, 10) || 3));
-      const qPerSet = parseInt(document.getElementById('cfg-count').value, 10) || 6;
+      const setCount = Math.min(20, Math.max(1, parseInt(document.getElementById('cfg-set-count')?.value, 10) || 1));
+      const qPerSet = parseInt(document.getElementById('cfg-count')?.value, 10) || 6;
 
       const globalExpressions = new Set();
       worksheetSets = [];
       for (let s = 0; s < setCount; s++) {
         worksheetSets.push({
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()),
+          id: `set_${Date.now()}_${s}`,
           questions: buildUniqueQuestionSet(qPerSet, globalExpressions)
         });
       }
@@ -863,27 +1192,23 @@
 
       renderWorksheet();
       if (notify) {
-        showToast(`สุ่มโจทย์ใหม่ทั้งเล่ม (${setCount} ชุด × ${qPerSet} ข้อ) เรียบร้อยแล้ว`);
+        showToast(`สุ่มโจทย์ใหม่ ${setCount} ชุด × ${qPerSet} ข้อ เรียบร้อยแล้ว`);
       }
     }
 
-    // Regenerate an entire single set
     function regenerateEntireSet(setIdx) {
-      const qPerSet = parseInt(document.getElementById('cfg-count').value, 10) || 6;
+      const qPerSet = parseInt(document.getElementById('cfg-count')?.value, 10) || 6;
       const otherExpressions = new Set();
       worksheetSets.forEach((s, idx) => {
-        if (idx !== setIdx) {
-          s.questions.forEach(q => otherExpressions.add(q.expression));
-        }
+        if (idx !== setIdx) s.questions.forEach(q => otherExpressions.add(q.expression));
       });
 
       worksheetSets[setIdx].questions = buildUniqueQuestionSet(qPerSet, otherExpressions);
       renderWorksheet();
-      const prefix = document.getElementById('cfg-set-prefix').value.trim() || 'ชุดที่';
+      const prefix = document.getElementById('cfg-set-prefix')?.value.trim() || 'ชุดที่';
       showToast(`สุ่มโจทย์ใหม่ทั้ง${prefix} ${setIdx + 1} เรียบร้อยแล้ว`);
     }
 
-    // Regenerate a single question inside a specific set
     function regenerateSingle(setIdx, qIdx) {
       const otherExpressions = new Set();
       worksheetSets.forEach(s => s.questions.forEach(q => otherExpressions.add(q.expression)));
@@ -897,11 +1222,10 @@
 
       worksheetSets[setIdx].questions[qIdx] = candidate;
       renderWorksheet();
-      const prefix = document.getElementById('cfg-set-prefix').value.trim() || 'ชุดที่';
+      const prefix = document.getElementById('cfg-set-prefix')?.value.trim() || 'ชุดที่';
       showToast(`สุ่มโจทย์${prefix} ${setIdx + 1} ข้อที่ ${qIdx + 1} ใหม่แล้ว`);
     }
 
-    // Switch preview mode ('all' vs 'single')
     function setViewMode(mode) {
       viewMode = mode;
       const btnAll = document.getElementById('btn-view-all');
@@ -917,7 +1241,6 @@
       renderWorksheet();
     }
 
-    // Select a specific set tab (either switches to single view or scrolls to it in all view)
     function selectSetTab(setIdx) {
       activeSetIndex = setIdx;
       if (viewMode === 'single') {
@@ -925,22 +1248,26 @@
       } else {
         renderTabsBar();
         const targetEl = document.getElementById(`set-page-${setIdx}`);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
-    // Render top navigation tabs for quick switching between Cover & Sets
+    function scrollToCover() {
+      if (viewMode === 'single') setViewMode('all');
+      const el = document.getElementById('cover-page-el');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function renderTabsBar() {
-      const prefix = document.getElementById('cfg-set-prefix').value.trim() || 'ชุดที่';
-      const hasCover = document.getElementById('cfg-cover-page').checked;
+      const prefix = document.getElementById('cfg-set-prefix')?.value.trim() || 'ชุดที่';
+      const hasCover = !!document.getElementById('cfg-cover-page')?.checked;
       const tabsBar = document.getElementById('set-tabs-bar');
+      if (!tabsBar) return;
 
       let tabsHtml = '';
       if (hasCover) {
         tabsHtml += `
-          <button onclick="scrollToCover()" class="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+          <button type="button" onclick="scrollToCover()" class="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
             <i data-lucide="book" class="w-3 h-3"></i>
             <span>หน้าปก</span>
           </button>
@@ -954,14 +1281,14 @@
           : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50';
 
         tabsHtml += `
-          <button onclick="selectSetTab(${idx})" class="flex-shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${activeStyle}">
+          <button type="button" onclick="selectSetTab(${idx})" class="flex-shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${activeStyle}">
             ${escapeHtml(prefix)} ${idx + 1}
           </button>
         `;
       });
 
       tabsHtml += `
-        <button onclick="adjustSetCount(1)" title="เพิ่มชุดใหม่" class="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50 border border-dashed border-indigo-300 transition cursor-pointer">
+        <button type="button" onclick="adjustSetCount(1)" title="เพิ่มชุดใหม่" class="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50 border border-dashed border-indigo-300 transition cursor-pointer">
           <i data-lucide="plus" class="w-3 h-3"></i>
           <span>เพิ่มชุด</span>
         </button>
@@ -970,125 +1297,139 @@
       tabsBar.innerHTML = tabsHtml;
     }
 
-    function scrollToCover() {
-      if (viewMode === 'single') {
-        setViewMode('all');
-      }
-      const el = document.getElementById('cover-page-el');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // Build HTML for the Booklet Cover Page
-    function renderCoverPageHtml(totalSets, qPerSet, setPrefix) {
-      const schoolName = document.getElementById('hdr-school').value.trim();
-      const coverTitle = document.getElementById('cover-title').value.trim();
-      const coverSubtitle = document.getElementById('cover-subtitle').value.trim();
-      const coverTerm = document.getElementById('cover-term').value.trim();
-      const coverTeacher = document.getElementById('cover-teacher').value.trim();
+    // Build Full-Page A4 Cover Page
+    function renderCoverPageHtml(totalSets, qPerSet, setPrefix, marginMode = 'normal') {
+      const titleText = document.getElementById('hdr-title')?.value.trim() || 'แบบฝึกหัดการบวก ลบ คูณ หารระคน (O-NET)';
+      const gradeText = document.getElementById('hdr-grade')?.value.trim() || 'ชั้นประถมศึกษาปีที่ 6';
+      const coverSchool = document.getElementById('cover-school')?.value.trim() || '';
+      const coverTeacher = document.getElementById('cover-teacher')?.value.trim() || '';
+      const coverYear = document.getElementById('cover-year')?.value.trim() || '';
       const totalQuestions = totalSets * qPerSet;
 
-      return `
-        <div id="cover-page-el" class="a4-page worksheet-font page-break-after flex flex-col justify-between">
-          <!-- Outer Decorative Frame -->
-          <div class="border-[3px] border-double border-black rounded-2xl p-8 sm:p-10 flex-1 flex flex-col justify-between">
-            
-            <!-- Top School & Badge -->
-            <div class="text-center space-y-2 pt-2">
-              <div class="inline-block border border-black px-4 py-1 rounded-full text-sm font-semibold tracking-wide">
-                เอกสารฝึกทักษะและเตรียมความพร้อมสอบ O-NET ระดับชั้นประถมศึกษาปีที่ 6
-              </div>
-              ${schoolName ? `<div class="text-2xl font-bold pt-2">${escapeHtml(schoolName)}</div>` : ''}
-              ${coverTerm ? `<div class="text-base text-gray-700 font-medium">${escapeHtml(coverTerm)}</div>` : ''}
-            </div>
+      const colsCount = Math.min(totalSets, 10);
+      const hasOverflowSets = totalSets > 10;
 
-            <!-- Center Main Title Box -->
-            <div class="my-8 text-center space-y-4">
-              <div class="border-y-2 border-black py-7 px-4 bg-gray-50/60">
-                <h2 class="text-3xl font-bold leading-snug text-black">
-                  ${escapeHtml(coverTitle || 'รวมชุดแบบฝึกทักษะคณิตศาสตร์ แนวข้อสอบ O-NET ป.6')}
-                </h2>
-                ${coverSubtitle ? `
-                  <p class="text-xl font-semibold text-gray-800 mt-3">
-                    ${escapeHtml(coverSubtitle)}
-                  </p>
+      return `
+        <div id="cover-page-el" class="cover-page sheet-page worksheet-sheet page-break-after" data-margin="${escapeHtml(marginMode)}">
+          <div class="cover-outer-frame">
+            <div class="cover-inner-frame">
+
+              <!-- 1. Top Header & Badge -->
+              <div class="text-center space-y-2.5 pt-1">
+                <div class="inline-block border border-slate-800 rounded-full px-5 py-1 text-[0.92em] font-semibold tracking-wide">
+                  กลุ่มสาระการเรียนรู้คณิตศาสตร์ • ${escapeHtml(gradeText)}
+                </div>
+                ${coverSchool ? `
+                  <div class="text-[1.15em] font-bold text-black pt-1">
+                    ${escapeHtml(coverSchool)}
+                  </div>
                 ` : ''}
               </div>
 
-              <!-- Booklet Summary Stats -->
-              <div class="inline-flex flex-wrap justify-center gap-6 pt-2 text-base">
-                <div class="border border-black rounded-xl px-5 py-2.5">
-                  <span class="text-gray-600 block text-xs">จำนวนแบบฝึกหัด</span>
-                  <span class="font-bold text-lg">${totalSets} ชุด (${escapeHtml(setPrefix)} 1 – ${totalSets})</span>
+              <!-- 2. Centerpiece Title Box -->
+              <div class="my-auto py-4 text-center space-y-4">
+                <div class="border-y-2 border-black py-7 px-3">
+                  <div class="w-full">
+                    <h2 data-scale="1.45" class="no-tear-title font-bold text-black leading-snug">
+                      ${escapeHtml(titleText)}
+                    </h2>
+                  </div>
+                  <div class="mt-3 text-[1.05em] font-medium text-slate-800">
+                    เตรียมความพร้อมการทดสอบทางการศึกษาระดับชาติขั้นพื้นฐาน O-NET
+                  </div>
                 </div>
-                <div class="border border-black rounded-xl px-5 py-2.5">
-                  <span class="text-gray-600 block text-xs">จำนวนข้อทั้งหมด</span>
-                  <span class="font-bold text-lg">${totalQuestions} ข้อ (ชุดละ ${qPerSet} ข้อ)</span>
+
+                <div class="inline-flex items-center gap-3 bg-slate-100 border border-slate-400 rounded-xl px-5 py-2 text-[0.95em] font-semibold">
+                  <span>จำนวน ${totalSets} ชุด ${escapeHtml(setPrefix)} 1 – ${totalSets}</span>
+                  <span>•</span>
+                  <span>รวมทั้งหมด ${totalQuestions} ข้อ</span>
                 </div>
               </div>
+
+              <!-- 3. Student Information & Score Record -->
+              <div class="space-y-4">
+                <div class="border border-slate-800 rounded-xl p-5 bg-slate-50/40">
+                  <div class="font-bold text-[0.95em] mb-3 text-slate-900">ข้อมูลผู้เรียน</div>
+
+                  <div class="grid grid-cols-12 gap-x-4 gap-y-3.5 items-baseline text-[0.98em]">
+                    <div class="col-span-12 flex items-baseline gap-2">
+                      <span class="font-semibold flex-shrink-0 w-20">ชื่อ-สกุล</span>
+                      <span class="dotted-fill flex-1"></span>
+                    </div>
+
+                    <div class="col-span-8 flex items-baseline gap-2">
+                      <span class="font-semibold flex-shrink-0 w-20">ระดับชั้น</span>
+                      <span class="dotted-fill flex-1 text-center font-medium">${escapeHtml(gradeText)}</span>
+                    </div>
+                    <div class="col-span-4 flex items-baseline gap-2">
+                      <span class="font-semibold flex-shrink-0">เลขที่</span>
+                      <span class="dotted-fill flex-1"></span>
+                    </div>
+
+                    <div class="col-span-12 flex items-baseline gap-2">
+                      <span class="font-semibold flex-shrink-0 w-20">โรงเรียน</span>
+                      <span class="dotted-fill flex-1">${coverSchool ? escapeHtml(coverSchool) : ''}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="font-bold text-[0.9em] mb-1.5 text-slate-900">ตารางบันทึกคะแนนการฝึกทักษะ</div>
+                  <table class="w-full border-collapse border border-slate-800 text-center text-[0.85em]">
+                    <thead>
+                      <tr class="bg-slate-100">
+                        <th class="border border-slate-800 py-1.5 px-2 w-24 font-bold">${escapeHtml(setPrefix)}</th>
+                        ${Array.from({ length: colsCount }).map((_, i) => `<th class="border border-slate-800 py-1.5 font-bold">${i + 1}</th>`).join('')}
+                        ${hasOverflowSets ? `<th class="border border-slate-800 py-1.5 font-bold">11–${totalSets}</th>` : ''}
+                        <th class="border border-slate-800 py-1.5 px-2 w-20 font-bold">รวม</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="border border-slate-800 py-2 font-bold bg-slate-50">คะแนนเต็ม</td>
+                        ${Array.from({ length: colsCount }).map(() => `<td class="border border-slate-800 py-2">${qPerSet}</td>`).join('')}
+                        ${hasOverflowSets ? `<td class="border border-slate-800 py-2">${(totalSets - 10) * qPerSet}</td>` : ''}
+                        <td class="border border-slate-800 py-2 font-bold">${totalQuestions}</td>
+                      </tr>
+                      <tr>
+                        <td class="border border-slate-800 py-2.5 font-bold bg-slate-50">คะแนนที่ได้</td>
+                        ${Array.from({ length: colsCount }).map(() => `<td class="border border-slate-800 py-2.5"></td>`).join('')}
+                        ${hasOverflowSets ? `<td class="border border-slate-800 py-2.5"></td>` : ''}
+                        <td class="border border-slate-800 py-2.5"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="pt-2 border-t border-dashed border-slate-400 flex flex-wrap items-baseline justify-between gap-4 text-[0.92em]">
+                  <div class="flex items-baseline gap-2 flex-1 min-w-[220px]">
+                    <span class="font-semibold flex-shrink-0">ครูผู้สอน</span>
+                    <span class="dotted-fill flex-1">${coverTeacher ? escapeHtml(coverTeacher) : ''}</span>
+                  </div>
+                  <div class="flex items-baseline gap-2 w-44">
+                    <span class="font-semibold flex-shrink-0">ปีการศึกษา</span>
+                    <span class="dotted-fill flex-1 text-center">${coverYear ? escapeHtml(coverYear) : ''}</span>
+                  </div>
+                </div>
+              </div>
+
             </div>
-
-            <!-- Student Info Box & Score Tracker -->
-            <div class="space-y-6">
-              <div class="border-2 border-black rounded-xl p-6 space-y-4 text-[17px]">
-                <div class="font-bold text-center text-lg border-b border-dashed border-gray-400 pb-2">
-                  ข้อมูลผู้เรียน
-                </div>
-                <div class="pt-1">
-                  ชื่อ - นามสกุล ...................................................................................................................
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>ชั้นประถมศึกษาปีที่ 6 / .........................</div>
-                  <div>เลขที่ .....................................................</div>
-                </div>
-                ${schoolName ? `<div>โรงเรียน ${escapeHtml(schoolName)}</div>` : '<div>โรงเรียน .............................................................................................................................</div>'}
-              </div>
-
-              <!-- Mini Score Record Table (up to 10 columns or summary note) -->
-              <div>
-                <div class="text-xs font-bold mb-1.5 text-gray-700">ตารางบันทึกคะแนนการฝึกฝน</div>
-                <table class="w-full border-collapse border border-black text-center text-xs">
-                  <thead>
-                    <tr class="bg-gray-100">
-                      <th class="border border-black py-1.5 px-2 w-24">ชุดที่</th>
-                      ${Array.from({ length: Math.min(totalSets, 10) }).map((_, i) => `<th class="border border-black py-1.5">${i + 1}</th>`).join('')}
-                      ${totalSets > 10 ? `<th class="border border-black py-1.5">11–${totalSets}</th>` : ''}
-                      <th class="border border-black py-1.5 px-2 w-20">รวม</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="border border-black py-2 font-semibold">คะแนนที่ได้</td>
-                      ${Array.from({ length: Math.min(totalSets, 10) }).map(() => `<td class="border border-black py-2 text-gray-400">/${qPerSet}</td>`).join('')}
-                      ${totalSets > 10 ? `<td class="border border-black py-2 text-gray-400">/${(totalSets - 10) * qPerSet}</td>` : ''}
-                      <td class="border border-black py-2 text-gray-400">/${totalQuestions}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <!-- Footer Teacher Credit -->
-              <div class="text-center text-sm text-gray-700 pt-2 border-t border-gray-300">
-                จัดทำโดย : <span class="font-semibold text-black">${escapeHtml(coverTeacher || 'กลุ่มสาระการเรียนรู้คณิตศาสตร์')}</span>
-              </div>
-            </div>
-
           </div>
         </div>
       `;
     }
 
-    // Build HTML for one Worksheet Set Page
+    // Build Single Worksheet Set Page
     function renderSingleSetPageHtml(setObj, setIdx, totalSets, opts) {
       const {
         setPrefix,
         format,
         showInlineKey,
-        fontSizeClass,
-        spacingClass,
+        spacingMode,
+        marginMode,
         writtenLines,
-        schoolName,
         titleText,
-        instructionText,
+        gradeText,
         showStudent,
         addPageBreakAfter
       } = opts;
@@ -1096,52 +1437,64 @@
       const setLabel = `${setPrefix} ${setIdx + 1}`;
       const pageBreakClass = addPageBreakAfter ? 'page-break-after' : '';
 
+      const spacingClass = spacingMode === 'compact'
+        ? 'space-y-3'
+        : (spacingMode === 'wide' ? 'space-y-6' : 'space-y-4');
+
+      const lineHeightClass = writtenLines >= 4 ? 'h-4' : 'h-5';
+
       let html = `
-        <div id="set-page-${setIdx}" class="a4-page worksheet-font ${pageBreakClass}">
-          <!-- Top Set Identifier & Quick Set Actions -->
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <div class="inline-flex items-center gap-2 border-2 border-black px-3 py-0.5 rounded-lg font-bold text-[15px] bg-gray-50">
-              <span>${escapeHtml(setLabel)}</span>
-              <span class="text-gray-400 font-normal">|</span>
-              <span class="text-xs font-normal text-gray-700">เล่มที่ 1 (หน้าชุดที่ ${setIdx + 1}/${totalSets})</span>
-            </div>
+        <div id="set-page-${setIdx}" class="a4-page sheet-page worksheet-page worksheet-sheet ${pageBreakClass}" data-margin="${escapeHtml(marginMode)}">
+          <!-- Clean Minimal Worksheet Header -->
+          <div class="border-b-2 border-black pb-2.5 mb-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <h2 data-scale="1.18" class="no-tear-title font-bold text-black leading-snug">
+                  ${escapeHtml(titleText || 'แบบฝึกหัดการบวก ลบ คูณ หารระคน (O-NET)')}
+                </h2>
+              </div>
 
-            <!-- Set-level Action Buttons (Screen Only) -->
-            <div class="no-print flex items-center gap-1.5">
-              <button onclick="regenerateEntireSet(${setIdx})" class="inline-flex items-center gap-1 text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
-                <i data-lucide="shuffle" class="w-3 h-3"></i>
-                <span>สุ่มใหม่ทั้ง${escapeHtml(setLabel)}</span>
-              </button>
-              ${totalSets > 1 ? `
-                <button onclick="removeSet(${setIdx})" title="ลบ${escapeHtml(setLabel)}" class="inline-flex items-center gap-1 text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2 py-1 rounded-lg transition cursor-pointer">
-                  <i data-lucide="trash-2" class="w-3 h-3"></i>
-                </button>
-              ` : ''}
-            </div>
-          </div>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                ${totalSets > 1 ? `
+                  <span class="border border-black px-2.5 py-0.5 rounded font-bold text-[0.92em]">
+                    ${escapeHtml(setLabel)}
+                  </span>
+                ` : ''}
 
-          <!-- Worksheet Header -->
-          <div class="border-b-2 border-black pb-3 mb-5">
-            ${schoolName ? `<div class="text-center font-bold text-[19px] leading-snug">${escapeHtml(schoolName)}</div>` : ''}
-            ${titleText ? `<div class="text-center font-bold text-[17.5px] leading-snug mt-0.5">${escapeHtml(titleText)} (${escapeHtml(setLabel)})</div>` : ''}
+                <!-- Screen-only Set Actions -->
+                <div class="no-print flex items-center gap-1">
+                  <button type="button" onclick="regenerateEntireSet(${setIdx})" title="สุ่มใหม่ทั้ง${escapeHtml(setLabel)}" class="inline-flex items-center gap-1 text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2 py-1 rounded-lg transition cursor-pointer" style="font-family: var(--ui-font);">
+                    <i data-lucide="shuffle" class="w-3 h-3"></i>
+                    <span class="hidden sm:inline">สุ่มชุดนี้</span>
+                  </button>
+                  ${totalSets > 1 ? `
+                    <button type="button" onclick="removeSet(${setIdx})" title="ลบ${escapeHtml(setLabel)}" class="inline-flex items-center text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2 py-1 rounded-lg transition cursor-pointer" style="font-family: var(--ui-font);">
+                      <i data-lucide="trash-2" class="w-3 h-3"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
 
             ${showStudent ? `
-              <div class="mt-3 pt-2 border-t border-dashed border-gray-400 flex flex-wrap justify-between gap-y-2 text-[15px]">
-                <div>ชื่อ-นามสกุล .............................................................................</div>
-                <div>ชั้น ป.6 / ..........</div>
-                <div>เลขที่ ............</div>
-              </div>
-            ` : ''}
-
-            ${instructionText ? `
-              <div class="mt-2.5 text-[15px] font-semibold">
-                ${escapeHtml(instructionText)}
+              <div class="mt-2.5 pt-2 border-t border-dashed border-slate-400 flex items-baseline gap-3 text-[0.92em]">
+                <div class="flex items-baseline gap-1.5 flex-1">
+                  <span class="flex-shrink-0">ชื่อ-สกุล</span>
+                  <span class="dotted-fill flex-1"></span>
+                </div>
+                <div class="flex-shrink-0">
+                  ${escapeHtml(gradeText)}
+                </div>
+                <div class="flex items-baseline gap-1.5 w-24 flex-shrink-0">
+                  <span class="flex-shrink-0">เลขที่</span>
+                  <span class="dotted-fill flex-1"></span>
+                </div>
               </div>
             ` : ''}
           </div>
 
           <!-- Questions List -->
-          <div class="${spacingClass} ${fontSizeClass}">
+          <div class="${spacingClass}">
       `;
 
       setObj.questions.forEach((q, qIdx) => {
@@ -1152,17 +1505,17 @@
         }
 
         html += `
-          <div class="question-item group relative rounded-lg transition-colors hover:bg-slate-50/90 -mx-2 px-2 py-1">
-            <!-- Single Question Regenerate Button (Screen only) -->
+          <div class="question-item group relative transition-colors hover:bg-slate-50/70 rounded-lg px-2">
             <button
+              type="button"
               onclick="regenerateSingle(${setIdx}, ${qIdx})"
               title="สุ่มโจทย์ข้อ ${num} ใหม่"
-              class="no-print opacity-0 group-hover:opacity-100 focus:opacity-100 absolute right-1 top-1 bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-600 text-xs px-2 py-1 rounded-lg shadow-sm flex items-center gap-1 transition cursor-pointer">
+              style="font-family: var(--ui-font);"
+              class="no-print opacity-0 group-hover:opacity-100 focus:opacity-100 absolute right-2 top-2 bg-white border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 text-slate-600 text-xs px-2 py-1 rounded-lg shadow-sm flex items-center gap-1 transition cursor-pointer">
               <i data-lucide="refresh-cw" class="w-3 h-3"></i>
               <span>สุ่มข้อนี้</span>
             </button>
 
-            <!-- Question Text -->
             <div class="font-medium text-black leading-relaxed pr-16 sm:pr-20">
               <span class="font-bold mr-1.5">${num}.</span>${escapeHtml(displayPrompt)}
             </div>
@@ -1170,17 +1523,16 @@
 
         if (format === 'mcq') {
           html += `
-            <div class="grid grid-cols-2 gap-x-8 gap-y-2 mt-2 pl-6 sm:pl-10">
+            <div class="grid grid-cols-2 gap-x-8 gap-y-1.5 mt-2 pl-6 sm:pl-9">
               ${q.choices.map((choiceVal, cIdx) => {
                 const isCorrect = cIdx === q.correctIndex;
                 const highlightClass = (showInlineKey && isCorrect)
                   ? 'font-bold underline decoration-2 underline-offset-4 bg-emerald-50/80 rounded px-1.5 -mx-1.5'
                   : '';
                 return `
-                  <div class="flex items-baseline ${highlightClass}">
-                    <span class="inline-block w-7 flex-shrink-0">${cIdx + 1})</span>
+                  <div class="flex items-baseline gap-2 ${highlightClass}">
+                    <span class="font-semibold">${cIdx + 1})</span>
                     <span>${fmt(choiceVal)}</span>
-                    ${(showInlineKey && isCorrect) ? '<span class="ml-2 text-xs font-semibold text-emerald-700">(เฉลย)</span>' : ''}
                   </div>
                 `;
               }).join('')}
@@ -1188,20 +1540,19 @@
           `;
         } else {
           html += `
-            <div class="mt-2.5 pl-6 space-y-2.5">
-              <div class="text-[15px] font-semibold">วิธีทำ</div>
+            <div class="mt-2.5 pl-5 sm:pl-8 space-y-2">
               ${Array.from({ length: writtenLines }).map((_, lineIdx) => {
                 if (lineIdx === writtenLines - 1) {
                   return `
                     <div class="flex items-baseline gap-2 pt-0.5">
-                      <span class="font-bold text-[15px] flex-shrink-0">ตอบ</span>
-                      <div class="flex-1 border-b border-dotted border-gray-500 h-5">
+                      <span class="font-bold text-[0.92em] flex-shrink-0">ตอบ</span>
+                      <div class="flex-1 border-b border-dotted border-slate-600 ${lineHeightClass}">
                         ${showInlineKey ? `<span class="font-bold text-emerald-700 pl-2">${fmt(q.correct)}</span>` : ''}
                       </div>
                     </div>
                   `;
                 }
-                return `<div class="border-b border-dotted border-gray-400 h-5 w-full"></div>`;
+                return `<div class="border-b border-dotted border-slate-400 ${lineHeightClass} w-full"></div>`;
               }).join('')}
             </div>
           `;
@@ -1218,37 +1569,35 @@
       return html;
     }
 
-    // Build HTML for one Answer Key Page (for a specific set)
-    function renderSingleSetAnswerKeyHtml(setObj, setIdx, totalSets, setPrefix, titleText, format, addPageBreakAfter) {
-      const setLabel = `${setPrefix} ${setIdx + 1}`;
+    // Build Answer Key Page
+    function renderSingleSetAnswerKeyHtml(setObj, setIdx, totalSets, setPrefix, titleText, format, marginMode, addPageBreakAfter) {
+      const setLabel = totalSets > 1 ? ` (${setPrefix} ${setIdx + 1})` : '';
       const pageBreakClass = addPageBreakAfter ? 'page-break-after' : '';
 
       return `
-        <div class="a4-page worksheet-font ${pageBreakClass}">
-          <div class="border-b-2 border-black pb-2.5 mb-5 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-[18px]">เฉลยและลำดับขั้นการคิด — ${escapeHtml(setLabel)}</div>
-              ${titleText ? `<div class="text-[13.5px] text-gray-700">${escapeHtml(titleText)}</div>` : ''}
-            </div>
-            <div class="text-xs border border-black px-2.5 py-1 rounded font-semibold flex-shrink-0">
-              ${escapeHtml(setLabel)} / ${totalSets} (${setObj.questions.length} ข้อ)
+        <div class="a4-page sheet-page answer-page worksheet-sheet ${pageBreakClass}" data-margin="${escapeHtml(marginMode)}">
+          <div class="border-b-2 border-black pb-2 mb-5 flex items-center justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <h2 data-scale="1.15" class="no-tear-title font-bold text-black leading-snug">
+                เฉลยและวิธีคิด${escapeHtml(setLabel)} — ${escapeHtml(titleText || 'แบบฝึกหัดการบวก ลบ คูณ หารระคน (O-NET)')}
+              </h2>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[14.5px]">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-[0.9em]">
             ${setObj.questions.map((q, idx) => {
               const num = idx + 1;
               const choiceLabel = format === 'mcq' ? `ข้อ ${q.correctIndex + 1}) ` : '';
               return `
-                <div class="question-item border border-gray-300 rounded-lg p-3">
+                <div class="question-item border-b border-dashed border-slate-300 pb-3">
                   <div class="font-bold text-black">
                     ข้อ ${num}. <span class="font-normal">${escapeHtml(q.expression)}</span>
                   </div>
-                  <ul class="mt-1.5 space-y-0.5 text-gray-800 text-[13.5px] pl-3 list-disc list-inside">
-                    ${q.steps.map(st => `<li>${escapeHtml(st)}</li>`).join('')}
+                  <ul class="mt-1.5 space-y-0.5 text-slate-800 text-[0.92em] pl-3 list-disc list-inside">
+                    ${q.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}
                   </ul>
-                  <div class="mt-2 pt-1.5 border-t border-dashed border-gray-300 font-bold text-black">
-                    คำตอบที่ถูกต้อง : ${choiceLabel}${fmt(q.correct)}
+                  <div class="mt-2 pt-1.5 border-t border-dotted border-slate-300 font-bold text-black">
+                    คำตอบ : ${choiceLabel}${fmt(q.correct)}
                   </div>
                 </div>
               `;
@@ -1258,130 +1607,128 @@
       `;
     }
 
-    // Main Render Function for Multi-Set Booklet & Answer Keys
+    // Main Render Function
     function renderWorksheet() {
-      const format = document.querySelector('input[name="cfg-format"]:checked').value;
-      const showInlineKey = document.getElementById('cfg-show-inline-key').checked;
-      const separateKey = document.getElementById('cfg-separate-key').checked;
-      const keyPlacement = document.getElementById('cfg-key-placement').value; // 'end_of_book' | 'after_each_set'
-      const hasCover = document.getElementById('cfg-cover-page').checked;
-      const setPrefix = document.getElementById('cfg-set-prefix').value.trim() || 'ชุดที่';
+      const outputEl = document.getElementById('worksheet-output');
+      if (!outputEl) return;
 
-      const fontSizeClass = document.getElementById('cfg-font-size').value;
-      const spacingClass = document.getElementById('cfg-spacing').value;
-      const writtenLines = parseInt(document.getElementById('cfg-written-lines').value, 10) || 4;
+      const format = document.querySelector('input[name="cfg-format"]:checked')?.value || 'mcq';
+      const showInlineKey = !!document.getElementById('cfg-show-inline-key')?.checked;
+      const showSeparateKey = !!document.getElementById('cfg-separate-key')?.checked;
+      const keyPlacement = document.getElementById('cfg-key-placement')?.value || 'end_of_book';
+      const spacingMode = document.getElementById('cfg-spacing')?.value || 'normal';
+      const marginMode = document.getElementById('cfg-print-margin')?.value || 'normal';
+      const writtenLines = parseInt(document.getElementById('cfg-written-lines')?.value, 10) || 4;
 
-      // Toggle UI sub-panels
-      document.getElementById('written-lines-box').classList.toggle('hidden', format !== 'written');
-      document.getElementById('cover-options-box').classList.toggle('hidden', !hasCover);
-      document.getElementById('key-placement-box').classList.toggle('hidden', !separateKey);
+      const hasCover = !!document.getElementById('cfg-cover-page')?.checked;
+      const setPrefix = document.getElementById('cfg-set-prefix')?.value.trim() || 'ชุดที่';
+      const titleText = document.getElementById('hdr-title')?.value.trim() || 'แบบฝึกหัดการบวก ลบ คูณ หารระคน (O-NET)';
+      const gradeText = document.getElementById('hdr-grade')?.value.trim() || 'ชั้นประถมศึกษาปีที่ 6';
+      const showStudent = !!document.getElementById('hdr-show-student')?.checked;
 
-      // Update Sidebar Set Badge & Top Summary
+      document.getElementById('written-lines-box')?.classList.toggle('hidden', format !== 'written');
+      document.getElementById('cover-options-box')?.classList.toggle('hidden', !hasCover);
+      document.getElementById('key-placement-box')?.classList.toggle('hidden', !showSeparateKey);
+
+      if (!Array.isArray(worksheetSets) || worksheetSets.length === 0) {
+        const globalExpressions = new Set();
+        const qPerSet = parseInt(document.getElementById('cfg-count')?.value, 10) || 6;
+        worksheetSets = [{
+          id: `set_${Date.now()}`,
+          questions: buildUniqueQuestionSet(qPerSet, globalExpressions)
+        }];
+      }
+
       const totalSets = worksheetSets.length;
-      const qPerSet = worksheetSets[0]?.questions.length || 0;
-      document.getElementById('badge-set-count').textContent = `${totalSets} ชุด`;
+      const qPerSet = worksheetSets[0].questions.length;
 
-      const estimatedPages = (hasCover ? 1 : 0) + totalSets + (separateKey ? totalSets : 0);
-      document.getElementById('summary-pages-text').textContent = `ทั้งหมด ${totalSets} ชุด (${totalSets * qPerSet} ข้อ) • ประมาณ ${estimatedPages} หน้า A4`;
+      const badgeEl = document.getElementById('badge-set-count');
+      if (badgeEl) badgeEl.textContent = `${totalSets} ชุด`;
+
+      const estPages = (hasCover && viewMode === 'all' ? 1 : 0) + (viewMode === 'all' ? totalSets : 1) + (showSeparateKey ? (viewMode === 'all' ? totalSets : 1) : 0);
+      const summaryEl = document.getElementById('summary-pages-text');
+      if (summaryEl) summaryEl.textContent = `${totalSets} ชุด (${totalSets * qPerSet} ข้อ) • ประมาณ ${estPages} หน้า A4`;
 
       renderTabsBar();
 
-      // Header values
-      const schoolName = document.getElementById('hdr-school').value.trim();
-      const titleText = document.getElementById('hdr-title').value.trim();
-      const instructionText = document.getElementById('hdr-instruction').value.trim();
-      const showStudent = document.getElementById('hdr-show-student').checked;
+      const indicesToRender = viewMode === 'single'
+        ? [Math.min(activeSetIndex, totalSets - 1)]
+        : worksheetSets.map((_, idx) => idx);
 
-      // Determine which sets to display on screen (if single mode, show active set; otherwise all sets)
-      const setsToRender = viewMode === 'single'
-        ? [{ setObj: worksheetSets[activeSetIndex], originalIdx: activeSetIndex }]
-        : worksheetSets.map((setObj, originalIdx) => ({ setObj, originalIdx }));
+      const pageBlocks = [];
 
-      let html = '';
-
-      // 1. Cover Page (only in 'all' view mode or always included in print)
       if (hasCover && viewMode === 'all') {
-        html += renderCoverPageHtml(totalSets, qPerSet, setPrefix);
+        pageBlocks.push({
+          type: 'cover',
+          html: renderCoverPageHtml(totalSets, qPerSet, setPrefix, marginMode)
+        });
       }
 
-      // 2. Render Sets according to Key Placement strategy
-      if (separateKey && keyPlacement === 'after_each_set') {
-        // Interleave: Set 1 -> Key 1 -> Set 2 -> Key 2 ...
-        setsToRender.forEach(({ setObj, originalIdx }, loopIdx) => {
-          const isLastItem = loopIdx === setsToRender.length - 1;
-          html += renderSingleSetPageHtml(setObj, originalIdx, totalSets, {
+      if (keyPlacement === 'after_each_set') {
+        indicesToRender.forEach((setIdx) => {
+          pageBlocks.push({ type: 'set', setIdx });
+          if (showSeparateKey) pageBlocks.push({ type: 'key', setIdx });
+        });
+      } else {
+        indicesToRender.forEach((setIdx) => pageBlocks.push({ type: 'set', setIdx }));
+        if (showSeparateKey) {
+          indicesToRender.forEach((setIdx) => pageBlocks.push({ type: 'key', setIdx }));
+        }
+      }
+
+      let fullHtml = '';
+      pageBlocks.forEach((block, bIdx) => {
+        const addPageBreakAfter = (bIdx < pageBlocks.length - 1);
+
+        if (block.type === 'cover') {
+          fullHtml += block.html;
+        } else if (block.type === 'set') {
+          fullHtml += renderSingleSetPageHtml(worksheetSets[block.setIdx], block.setIdx, totalSets, {
             setPrefix,
             format,
             showInlineKey,
-            fontSizeClass,
-            spacingClass,
+            spacingMode,
+            marginMode,
             writtenLines,
-            schoolName,
             titleText,
-            instructionText,
+            gradeText,
             showStudent,
-            addPageBreakAfter: true // Always break before its answer key
+            addPageBreakAfter
           });
-
-          html += renderSingleSetAnswerKeyHtml(
-            setObj,
-            originalIdx,
+        } else if (block.type === 'key') {
+          fullHtml += renderSingleSetAnswerKeyHtml(
+            worksheetSets[block.setIdx],
+            block.setIdx,
             totalSets,
             setPrefix,
             titleText,
             format,
-            !isLastItem
+            marginMode,
+            addPageBreakAfter
           );
-        });
-      } else {
-        // Booklet Mode: All Question Sets first, then all Answer Keys at the end of the book
-        setsToRender.forEach(({ setObj, originalIdx }, loopIdx) => {
-          const isLastSet = loopIdx === setsToRender.length - 1;
-          const needsBreak = !isLastSet || separateKey;
-          html += renderSingleSetPageHtml(setObj, originalIdx, totalSets, {
-            setPrefix,
-            format,
-            showInlineKey,
-            fontSizeClass,
-            spacingClass,
-            writtenLines,
-            schoolName,
-            titleText,
-            instructionText,
-            showStudent,
-            addPageBreakAfter: needsBreak
-          });
-        });
-
-        if (separateKey) {
-          setsToRender.forEach(({ setObj, originalIdx }, loopIdx) => {
-            const isLastKey = loopIdx === setsToRender.length - 1;
-            html += renderSingleSetAnswerKeyHtml(
-              setObj,
-              originalIdx,
-              totalSets,
-              setPrefix,
-              titleText,
-              format,
-              !isLastKey
-            );
-          });
         }
-      }
+      });
 
-      document.getElementById('worksheet-output').innerHTML = html;
-      lucide.createIcons();
+      outputEl.innerHTML = fullHtml;
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      applyTypography();
     }
 
-    // Copy plain text version of all sets in the booklet to clipboard
+    // Copy Plain Text
     function copyAllText() {
-      const titleText = document.getElementById('hdr-title').value.trim();
-      const setPrefix = document.getElementById('cfg-set-prefix').value.trim() || 'ชุดที่';
-      const format = document.querySelector('input[name="cfg-format"]:checked').value;
+      const setPrefix = document.getElementById('cfg-set-prefix')?.value.trim() || 'ชุดที่';
+      const titleText = document.getElementById('hdr-title')?.value.trim() || 'แบบฝึกหัดการบวก ลบ คูณ หารระคน (O-NET)';
+      const gradeText = document.getElementById('hdr-grade')?.value.trim() || 'ชั้นประถมศึกษาปีที่ 6';
+      const format = document.querySelector('input[name="cfg-format"]:checked')?.value || 'mcq';
 
-      let lines = [titleText, '====================================', ''];
+      const lines = [];
       worksheetSets.forEach((setObj, sIdx) => {
-        lines.push(`【 ${setPrefix} ${sIdx + 1} 】`);
+        lines.push('========================================');
+        lines.push(`${titleText} (${setPrefix} ${sIdx + 1}) - ${gradeText}`);
+        lines.push('========================================\n');
+
         setObj.questions.forEach((q, idx) => {
           lines.push(`${idx + 1}. ${q.fullQuestionText}`);
           if (format === 'mcq') {
@@ -1390,46 +1737,40 @@
           }
           lines.push('');
         });
-        lines.push('------------------------------------', '');
+
+        lines.push(`--- เฉลย ${setPrefix} ${sIdx + 1} ---`);
+        setObj.questions.forEach((q, idx) => {
+          const ansChoice = format === 'mcq' ? `ข้อ ${q.correctIndex + 1}) ` : '';
+          lines.push(`ข้อ ${idx + 1}: ${ansChoice}${fmt(q.correct)}`);
+        });
+        lines.push('\n');
       });
 
-      const textArea = document.createElement('textarea');
-      textArea.value = lines.join('\n');
-      document.body.appendChild(textArea);
-      textArea.select();
+      const textarea = document.createElement('textarea');
+      textarea.value = lines.join('\n');
+      document.body.appendChild(textarea);
+      textarea.select();
       try {
         document.execCommand('copy');
-        showToast(`คัดลอกโจทย์ทั้งเล่ม (${worksheetSets.length} ชุด) ลงคลิปบอร์ดแล้ว`);
+        showToast(`คัดลอกโจทย์และเฉลยทั้ง ${worksheetSets.length} ชุดลงคลิปบอร์ดแล้ว`);
       } catch (err) {
-        showToast('ไม่สามารถคัดลอกข้อความได้');
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากด Ctrl+C');
       }
-      document.body.removeChild(textArea);
+      document.body.removeChild(textarea);
     }
 
-    // Escape HTML safely
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(resizeTitles);
+    });
 
-    // Show non-blocking toast notification
-    let toastTimer;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-      }, 2600);
-    }
-
-    // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      try {
+        const savedLabel = sessionStorage.getItem('onet_custom_font_label');
+        if (savedLabel) {
+          const el = document.getElementById('custom-font-name');
+          if (el) el.textContent = `ฟอนต์ล่าสุด: ${savedLabel} (กรุณาเลือกไฟล์ซ้ำในเซสชันนี้)`;
+        }
+      } catch (e) {}
       regenerateAllSets(false);
     });
   </script>
